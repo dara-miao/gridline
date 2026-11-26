@@ -271,6 +271,80 @@
     "2022-09-08",
     "2022-09-09"
   ],
+  "supply_percentile_tradeoff": [
+    {
+      "percentile": 0.8,
+      "elliott_flagged": 6,
+      "red_rate_pct": 17.0
+    },
+    {
+      "percentile": 0.9,
+      "elliott_flagged": 6,
+      "red_rate_pct": 8.98
+    },
+    {
+      "percentile": 0.95,
+      "elliott_flagged": 5,
+      "red_rate_pct": 4.97
+    },
+    {
+      "percentile": 0.99,
+      "elliott_flagged": 5,
+      "red_rate_pct": 1.63
+    },
+    {
+      "percentile": 1.0,
+      "elliott_flagged": 2,
+      "red_rate_pct": 0.77
+    }
+  ],
+  "supply_estimate_vs_actual_dec23_24": {
+    "TVA": {
+      "estimate_mw": 22107,
+      "actual_max_mw": 28039,
+      "actual_over_estimate": 1.27
+    },
+    "DUK": {
+      "estimate_mw": 17563,
+      "actual_max_mw": 21516,
+      "actual_over_estimate": 1.23
+    },
+    "CPLE": {
+      "estimate_mw": 11513,
+      "actual_max_mw": 11627,
+      "actual_over_estimate": 1.01
+    },
+    "LGEE": {
+      "estimate_mw": 4836,
+      "actual_max_mw": 6955,
+      "actual_over_estimate": 1.44
+    },
+    "SC": {
+      "estimate_mw": 3417,
+      "actual_max_mw": 3986,
+      "actual_over_estimate": 1.17
+    },
+    "SCEG": {
+      "estimate_mw": 4855,
+      "actual_max_mw": 4817,
+      "actual_over_estimate": 0.99
+    },
+    "SOCO": {
+      "estimate_mw": 45938,
+      "actual_max_mw": 44126,
+      "actual_over_estimate": 0.96
+    },
+    "PJM": {
+      "estimate_mw": 118107,
+      "actual_max_mw": 136841,
+      "actual_over_estimate": 1.16
+    },
+    "MISO": {
+      "estimate_mw": 91925,
+      "actual_max_mw": 109888,
+      "actual_over_estimate": 1.2
+    }
+  },
   "fragile_help": {
     "red_hours_at_shedding_bas": 78,
     "of_which_donor_blind_check_says_covered": 40

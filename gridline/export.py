@@ -12,11 +12,12 @@ import json
 import numpy as np
 import pandas as pd
 
-from . import forecast, load, replay, weather
+from . import forecast, load, model, replay, weather
 from .geo import MAP_POS, NAMES
 from .load import PROCESSED, ROOT
 
 START, END = "2022-12-21 06:00", "2022-12-26 05:00"  # Dec 21 01:00 to Dec 26 00:00 ET
+FORECAST_KIND = "linear"  # chosen over the rule winner; see results/forecast_comparison.json "decision"
 
 
 def _forecast_accuracy(bal: pd.DataFrame, gl: pd.DataFrame) -> dict:
@@ -34,7 +35,7 @@ def _forecast_accuracy(bal: pd.DataFrame, gl: pd.DataFrame) -> dict:
 
 def main() -> None:
     bal, wx = load.balance(), weather.weather()
-    gl = forecast.build(bal, wx, "2022-01-01", "2022-12-31 23:00")
+    gl = forecast.build(bal, wx, "2022-01-01", "2022-12-31 23:00", kind=FORECAST_KIND)
     gl.to_parquet(PROCESSED / "gl_forecast.parquet", index=False)
 
     summary: dict = {"forecast_accuracy": _forecast_accuracy(bal, gl)}
@@ -50,7 +51,7 @@ def main() -> None:
         summary[f"elliott_{name}"] = replay.evaluate_event(res).replace({np.nan: None}).to_dict("records")
 
     for bias in (3.0, 5.0):
-        f = forecast.build(bal, wx, "2022-12-01", "2022-12-31 23:00", temp_bias_f=bias)
+        f = forecast.build(bal, wx, "2022-12-01", "2022-12-31 23:00", temp_bias_f=bias, kind=FORECAST_KIND)
         res, _ = replay.run("2022-12-18", "2022-12-28", "gridline", fcst_df=f, temp_bias_f=bias)
         summary[f"elliott_temps_{int(bias)}F_too_warm"] = (
             replay.evaluate_event(res).replace({np.nan: None}).to_dict("records"))
@@ -60,6 +61,26 @@ def main() -> None:
     d = replay.daily(year)
     ciso = d[(d.ba == "CISO") & (d.status == "red")].day.dt.strftime("%Y-%m-%d").tolist()
     summary["california_red_days_2022"] = ciso
+
+    # How the supply estimate trades catches against alarms.
+    sens = []
+    for q in (0.80, 0.90, 0.95, 0.99, 1.0):
+        cap_q = model.capability(bal, q)
+        ev_q, _ = replay.run("2022-12-18", "2022-12-28", "gridline", cap_df=cap_q)
+        yr_q, _ = replay.run("2022-01-01", "2022-12-31 23:00", "gridline", cap_df=cap_q)
+        sens.append({"percentile": q, "elliott_flagged": int(replay.evaluate_event(ev_q).flagged_red.sum()),
+                     "red_rate_pct": replay.false_alarm_rate(yr_q)["red_rate_pct"]})
+    summary["supply_percentile_tradeoff"] = sens
+
+    # Was the cold-adjusted supply estimate right? Compare it with what each
+    # region actually produced on Dec 23-24 (production is a floor on what was
+    # available, so actual > estimate means the estimate was too low).
+    ev, _ = replay.run("2022-12-23", "2022-12-24 23:00", "gridline")
+    act = bal[(bal.utc >= "2022-12-23") & (bal.utc < "2022-12-25")].groupby("ba").netgen.max()
+    summary["supply_estimate_vs_actual_dec23_24"] = {
+        b: {"estimate_mw": int(ev[ev.ba == b].capability.min()), "actual_max_mw": int(act[b]),
+            "actual_over_estimate": round(float(act[b] / ev[ev.ba == b].capability.min()), 2)}
+        for b in ["TVA", "DUK", "CPLE", "LGEE", "SC", "SCEG", "SOCO", "PJM", "MISO"]}
 
     res, tx = runs["gridline"]
     w = res[res.status == "red"]

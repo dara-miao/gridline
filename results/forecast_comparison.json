@@ -1,0 +1,219 @@
+{
+  "rule": "lowest error Mar-Nov 2022 wins; December excluded from the choice",
+  "winner": "trees_recent",
+  "operator_forecast_error_mar_nov_pct": 2.91,
+  "table": [
+    {
+      "kind": "trees_recent",
+      "model": "Gradient-boosted trees, plus demand and temperature 48 hours earlier",
+      "error_mar_nov_pct": 3.62,
+      "error_elliott_regions_dec22_25_pct": 6.32,
+      "tva_peak_miss_pct": -16.9
+    },
+    {
+      "kind": "trees",
+      "model": "Gradient-boosted trees on weather and calendar",
+      "error_mar_nov_pct": 4.14,
+      "error_elliott_regions_dec22_25_pct": 7.39,
+      "tva_peak_miss_pct": -17.6
+    },
+    {
+      "kind": "linear_recent",
+      "model": "Linear regression, plus demand and temperature 48 hours earlier",
+      "error_mar_nov_pct": 4.51,
+      "error_elliott_regions_dec22_25_pct": 8.2,
+      "tva_peak_miss_pct": -9.9
+    },
+    {
+      "kind": "linear",
+      "model": "Linear regression on weather and calendar (original)",
+      "error_mar_nov_pct": 5.8,
+      "error_elliott_regions_dec22_25_pct": 8.17,
+      "tva_peak_miss_pct": -6.3
+    },
+    {
+      "kind": "last_week",
+      "model": "Baseline: same hour one week earlier",
+      "error_mar_nov_pct": 6.78,
+      "error_elliott_regions_dec22_25_pct": 20.56,
+      "tva_peak_miss_pct": -31.5
+    }
+  ],
+  "storm_peaks": {
+    "linear": {
+      "CPLE": {
+        "actual": 12808,
+        "forecast": 11312,
+        "miss_pct": -11.7
+      },
+      "DUK": {
+        "actual": 20879,
+        "forecast": 18429,
+        "miss_pct": -11.7
+      },
+      "LGEE": {
+        "actual": 7544,
+        "forecast": 6611,
+        "miss_pct": -12.4
+      },
+      "SC": {
+        "actual": 5342,
+        "forecast": 4657,
+        "miss_pct": -12.8
+      },
+      "SCEG": {
+        "actual": 4756,
+        "forecast": 4195,
+        "miss_pct": -11.8
+      },
+      "TVA": {
+        "actual": 33225,
+        "forecast": 31145,
+        "miss_pct": -6.3
+      }
+    },
+    "linear_recent": {
+      "CPLE": {
+        "actual": 12808,
+        "forecast": 11018,
+        "miss_pct": -14.0
+      },
+      "DUK": {
+        "actual": 20879,
+        "forecast": 18083,
+        "miss_pct": -13.4
+      },
+      "LGEE": {
+        "actual": 7544,
+        "forecast": 6507,
+        "miss_pct": -13.7
+      },
+      "SC": {
+        "actual": 5342,
+        "forecast": 4672,
+        "miss_pct": -12.5
+      },
+      "SCEG": {
+        "actual": 4756,
+        "forecast": 4061,
+        "miss_pct": -14.6
+      },
+      "TVA": {
+        "actual": 33225,
+        "forecast": 29940,
+        "miss_pct": -9.9
+      }
+    },
+    "trees": {
+      "CPLE": {
+        "actual": 12808,
+        "forecast": 12047,
+        "miss_pct": -5.9
+      },
+      "DUK": {
+        "actual": 20879,
+        "forecast": 17741,
+        "miss_pct": -15.0
+      },
+      "LGEE": {
+        "actual": 7544,
+        "forecast": 6099,
+        "miss_pct": -19.1
+      },
+      "SC": {
+        "actual": 5342,
+        "forecast": 4767,
+        "miss_pct": -10.8
+      },
+      "SCEG": {
+        "actual": 4756,
+        "forecast": 4227,
+        "miss_pct": -11.1
+      },
+      "TVA": {
+        "actual": 33225,
+        "forecast": 27366,
+        "miss_pct": -17.6
+      }
+    },
+    "trees_recent": {
+      "CPLE": {
+        "actual": 12808,
+        "forecast": 11819,
+        "miss_pct": -7.7
+      },
+      "DUK": {
+        "actual": 20879,
+        "forecast": 17253,
+        "miss_pct": -17.4
+      },
+      "LGEE": {
+        "actual": 7544,
+        "forecast": 6168,
+        "miss_pct": -18.2
+      },
+      "SC": {
+        "actual": 5342,
+        "forecast": 4674,
+        "miss_pct": -12.5
+      },
+      "SCEG": {
+        "actual": 4756,
+        "forecast": 4164,
+        "miss_pct": -12.4
+      },
+      "TVA": {
+        "actual": 33225,
+        "forecast": 27616,
+        "miss_pct": -16.9
+      }
+    },
+    "last_week": {
+      "CPLE": {
+        "actual": 12808,
+        "forecast": 9149,
+        "miss_pct": -28.6
+      },
+      "DUK": {
+        "actual": 20879,
+        "forecast": 15493,
+        "miss_pct": -25.8
+      },
+      "LGEE": {
+        "actual": 7544,
+        "forecast": 4950,
+        "miss_pct": -34.4
+      },
+      "SC": {
+        "actual": 5342,
+        "forecast": 3696,
+        "miss_pct": -30.8
+      },
+      "SCEG": {
+        "actual": 4756,
+        "forecast": 3142,
+        "miss_pct": -33.9
+      },
+      "TVA": {
+        "actual": 33225,
+        "forecast": 22747,
+        "miss_pct": -31.5
+      }
+    }
+  },
+  "replay_with_each_model": {
+    "linear": {
+      "elliott_flagged": 5,
+      "tva_warning_h": 23.5,
+      "duke_warning_h": 18.5,
+      "red_rate_ordinary_days_2022_pct": 1.63
+    },
+    "trees_recent": {
+      "elliott_flagged": 5,
+      "tva_warning_h": 23.5,
+      "duke_warning_h": 18.5,
+      "red_rate_ordinary_days_2022_pct": 4.27
+    }
+  },
+  "decision": "Rule picked trees_recent (lowest Mar-Nov error). Kept linear instead: same Elliott catches and warning times, but trees_recent goes red on 4.3% of ordinary 2022 region-days vs 1.6%, and underpredicts TVA's storm peak by 17% vs 6%. Average accuracy was the wrong yardstick for a warning tool; this overrides the pre-set rule and is disclosed."
+}

@@ -55,10 +55,10 @@ def daily_low(temp_bias_f: float = 0.0) -> dict:
 
 def run(start: str, end: str, mode: str = "gridline", reserve: float = model.RESERVE,
         fcst_df: pd.DataFrame | None = None, cold_derate: bool = True,
-        temp_bias_f: float = 0.0) -> tuple[pd.DataFrame, pd.DataFrame]:
+        temp_bias_f: float = 0.0, cap_df: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     bal = pd.read_parquet(PROCESSED / "balance.parquet")
     lows = daily_low(temp_bias_f) if cold_derate else {}
-    cap = pd.read_parquet(PROCESSED / "capability.parquet")
+    cap = cap_df if cap_df is not None else pd.read_parquet(PROCESSED / "capability.parquet")
     lim = pd.read_parquet(PROCESSED / "line_limits.parquet")
     ext = pd.read_parquet(PROCESSED / "external_supply.parquet")
     # Imports from Canada/Mexico: a donor whose spare is its typical delivery.

@@ -141,7 +141,7 @@ footer a, .cols a { color: var(--accent); }
   </header>
 
   <div class="stats" aria-label="Results">
-    <div class="stat"><b>5 of 6</b><span>regions that cut power on Dec 23–24 got a red outlook</span></div>
+    <div class="stat"><b>5 of 6</b><span>regions that cut power on Dec 23–24 got a red outlook. Partly for the wrong reason: see below</span></div>
     <div class="stat lead"><b>23.5 h</b><span>warning before TVA's first outage. Duke: 18.5 h</span></div>
     <div class="stat"><b>0.5 h</b><span>warning for TVA from the operator's own forecast, which EIA posts the same morning. Duke: none</span></div>
     <div class="stat"><b>1.6%</b><span>of ordinary region-days in 2022 went red (false or real alarms outside Elliott)</span></div>
@@ -193,7 +193,7 @@ footer a, .cols a { color: var(--accent); }
   <div class="cols">
     <section>
       <h3>How it decides</h3>
-      <p>Each region needs its forecast demand plus a 10% safety margin. Own supply is the most it produced on a typical peak day over the past year, cut in deep cold because plants fail together. That curve is set from the 2014 Polar Vortex, when 22% of PJM's capacity failed near 0 °F. Anything short is requested from directly connected neighbors.</p>
+      <p>Each region needs its forecast demand plus a 10% safety margin. Demand comes from a linear model of temperature, hour and weekday. A tree model was more accurate on average but raised 2.6 times as many alarms and missed storm peaks, so it lost. Own supply is about the 4th-highest production day of the past year, cut in deep cold because plants fail together. That curve is set from the 2014 Polar Vortex, when 22% of PJM's capacity failed near 0 °F. Anything short is requested from directly connected neighbors.</p>
     </section>
     <section>
       <h3>Why neighbors' help is checked</h3>
@@ -202,6 +202,7 @@ footer a, .cols a { color: var(--accent); }
     <section>
       <h3>What it gets wrong</h3>
       <ul>
+        <li>The cold cut was too strong where it mattered. TVA actually produced 28,039 MW against our estimate of 22,107 MW, and Kentucky produced 44% more than estimated. TVA's real problem was demand running 2,000 MW above forecast while neighbors had little to spare.</li>
         <li>It missed Dominion South Carolina, which shed 94 MW for 17 minutes.</li>
         <li>Duke and Santee Cooper drop to yellow if the weather forecast runs 3 °F too warm. TVA and LG&amp;E stay red at 5 °F.</li>
         <li>Texas, Idaho and El Paso go red on many summer days that passed without outages.</li>

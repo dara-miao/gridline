@@ -50,8 +50,34 @@ def fit(X: pd.DataFrame, y: pd.Series, ridge: float = 1.0) -> np.ndarray:
     return np.linalg.solve(A.T @ A + ridge * np.eye(A.shape[1]), A.T @ b)
 
 
+KINDS = {
+    "linear": "Linear regression on weather and calendar (original)",
+    "linear_recent": "Linear regression, plus demand and temperature 48 hours earlier",
+    "trees": "Gradient-boosted trees on weather and calendar",
+    "trees_recent": "Gradient-boosted trees, plus demand and temperature 48 hours earlier",
+    "last_week": "Baseline: same hour one week earlier",
+}
+
+
+def design(temp: pd.Series, demand: pd.Series, ba: str, kind: str, bias: float = 0.0) -> pd.DataFrame:
+    """Inputs for one model kind. `bias` shifts only the target-day temperature;
+    values from 48 hours earlier are already observed, so they are left alone."""
+    X = features(temp + bias, ba)
+    if kind.startswith("trees"):
+        X["temp"] = (temp + bias).values
+    if kind.endswith("_recent"):
+        # 48 h before any hour of tomorrow is already published by noon today.
+        back = X.index - pd.Timedelta(hours=48)
+        X["demand_48h_ago"] = demand.reindex(back).values
+        t_back = temp.reindex(back).values
+        X["hdd_48h_ago"] = np.maximum(0.0, BASE_F - t_back)
+        X["cdd_48h_ago"] = np.maximum(0.0, t_back - BASE_F)
+    return X
+
+
 def forecast_ba(
-    demand: pd.Series, temp: pd.Series, ba: str, start: str, end: str, temp_bias_f: float = 0.0
+    demand: pd.Series, temp: pd.Series, ba: str, start: str, end: str,
+    temp_bias_f: float = 0.0, kind: str = "linear",
 ) -> pd.Series:
     """Day-ahead forecast for every hour in [start, end].
 
@@ -60,35 +86,42 @@ def forecast_ba(
     `temp_bias_f` shifts the *input* temperatures for the forecast period, to
     test how sensitive results are to weather-forecast error.
     """
-    X_all = features(temp, ba)
+    if kind == "last_week":
+        idx = temp.loc[start:end].index
+        return pd.Series(demand.reindex(idx - pd.Timedelta(days=7)).values, index=idx)
+    X_all = design(temp, demand, ba, kind)
+    X_pred = design(temp, demand, ba, kind, temp_bias_f) if temp_bias_f else X_all
     out = []
     for m0 in pd.date_range(pd.Timestamp(start).to_period("M").to_timestamp(), end, freq="MS"):
         m1 = m0 + pd.offsets.MonthBegin(1)
         train_end = m0 - pd.Timedelta(days=2)
         train_idx = demand.loc[train_end - pd.Timedelta(days=365) : train_end].index
-        Xt = X_all.reindex(train_idx)
-        if Xt.dropna().shape[0] < 24 * 120:
+        Xt, yt = X_all.reindex(train_idx), demand.loc[train_idx]
+        ok = yt.notna() & Xt.notna().all(axis=1)
+        if ok.sum() < 24 * 120:
             continue
-        coef = fit(Xt, demand.loc[train_idx])
-        if temp_bias_f:
-            Xp = features(temp + temp_bias_f, ba)
+        Xp = X_pred.loc[(X_pred.index >= m0) & (X_pred.index < m1)]
+        if kind.startswith("trees"):
+            from sklearn.ensemble import HistGradientBoostingRegressor
+            m = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.06, random_state=0)
+            m.fit(Xt[ok].values, yt[ok].values)
+            pred = m.predict(Xp.values)
         else:
-            Xp = X_all
-        Xp = Xp.loc[(Xp.index >= m0) & (Xp.index < m1)]
-        out.append(pd.Series(Xp.values @ coef, index=Xp.index))
+            pred = Xp.values @ fit(Xt, yt)
+        out.append(pd.Series(pred, index=Xp.index))
     if not out:
         return pd.Series(dtype=float)
-    s = pd.concat(out)
-    return s.loc[start:end]
+    return pd.concat(out).loc[start:end]
 
 
-def build(bal: pd.DataFrame, wx: pd.DataFrame, start: str, end: str, temp_bias_f: float = 0.0) -> pd.DataFrame:
+def build(bal: pd.DataFrame, wx: pd.DataFrame, start: str, end: str,
+          temp_bias_f: float = 0.0, kind: str = "linear") -> pd.DataFrame:
     rows = []
     for ba in WEATHER_POINTS:
         d = bal[bal.ba == ba].set_index("utc")["demand"].sort_index()
         t = wx[wx.ba == ba].set_index("utc")["temp_f"].sort_index()
         if d.dropna().empty:
             continue
-        f = forecast_ba(d, t, ba, start, end, temp_bias_f)
+        f = forecast_ba(d, t, ba, start, end, temp_bias_f, kind)
         rows.append(pd.DataFrame({"ba": ba, "utc": f.index, "gl_fcst": f.values}))
     return pd.concat(rows, ignore_index=True)

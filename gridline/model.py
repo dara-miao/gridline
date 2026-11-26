@@ -57,15 +57,19 @@ def cold_derate(tmin_f: float) -> float:
 
 
 # ---------------------------------------------------------------- estimates
-def capability(bal: pd.DataFrame) -> pd.DataFrame:
-    """Daily capability estimate per BA, using only data known by that day."""
+def capability(bal: pd.DataFrame, q: float = 0.99) -> pd.DataFrame:
+    """Daily capability estimate per BA, using only data known by that day.
+
+    q is the percentile of daily peaks over the trailing year (1.0 = the max).
+    """
     g = bal.dropna(subset=["netgen"]).copy()
     g["day"] = g["utc"].dt.floor("D")
     daily = g.groupby(["ba", "day"])["netgen"].max().reset_index()
     out = []
     for ba, d in daily.groupby("ba"):
         s = d.set_index("day")["netgen"].asfreq("D")
-        cap = s.rolling("365D", min_periods=120).quantile(0.99).shift(LAG_DAYS)
+        roll = s.rolling("365D", min_periods=120)
+        cap = (roll.max() if q >= 1 else roll.quantile(q)).shift(LAG_DAYS)
         out.append(pd.DataFrame({"ba": ba, "day": cap.index, "capability": cap.values}))
     return pd.concat(out, ignore_index=True).dropna()
 
