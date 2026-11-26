@@ -1,0 +1,390 @@
+<meta charset="utf-8">
+<title>Gridline Elliott Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: control-room console. Summary strip, then map + region panel side by side, then the warning timeline. */
+:root {
+  --bg: #f3f6f8; --surface: #ffffff; --fg: #13212c; --muted: #576876; --line: #d6dee5;
+  --accent: #1f63a8; --accent-soft: #dbe8f5;
+  --ok: #2c8f62; --watch: #c98d0c; --risk: #cf3d3d; --none: #a9b5bf;
+  --ok-bg: #e2f2ea; --watch-bg: #faf0d6; --risk-bg: #fbe3e3;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1318; --surface: #131d25; --fg: #e3ebf1; --muted: #8d9eab; --line: #24333f;
+  --accent: #79bdf5; --accent-soft: #1b3347;
+  --ok: #4cc28a; --watch: #e8b23a; --risk: #ff6b6b; --none: #4b5a66;
+  --ok-bg: #143327; --watch-bg: #3a2e10; --risk-bg: #3d1a1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0c1318; --surface: #131d25; --fg: #e3ebf1; --muted: #8d9eab; --line: #24333f;
+  --accent: #79bdf5; --accent-soft: #1b3347;
+  --ok: #4cc28a; --watch: #e8b23a; --risk: #ff6b6b; --none: #4b5a66;
+  --ok-bg: #143327; --watch-bg: #3a2e10; --risk-bg: #3d1a1c; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 5vw, 3rem); line-height: 1; }
+h2 { font-size: 1.55rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.eyebrow { font: 500 .72rem/1 var(--data); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 68ch; color: var(--muted); font-size: 1.02rem; }
+header { display: grid; gap: 10px; }
+
+/* summary strip */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.stat b { font: 600 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: .88rem; }
+.stat.lead b { color: var(--accent); }
+
+/* console */
+.console { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.map-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: space-between; padding: 14px 16px 0; }
+.clock { font: 600 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.issued { font: .8rem/1.3 var(--data); color: var(--muted); }
+#map { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 16px 10px; font-size: .82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.controls { display: flex; gap: 12px; align-items: center; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+button { font: 500 .88rem var(--body); border-radius: 7px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--fg); padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px; }
+.jump button { font-size: .8rem; padding: 5px 9px; }
+
+/* svg */
+.link { stroke: var(--line); stroke-width: 1; }
+.flow { stroke: var(--accent); stroke-opacity: .35; fill: none; }
+.flow.focus { stroke-opacity: .95; }
+.node { stroke: var(--surface); stroke-width: 1.5; cursor: pointer; }
+.node.sel { stroke: var(--fg); stroke-width: 2.5; }
+.lbl { font: 500 10.5px var(--data); fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; pointer-events: none; }
+.lbl.dim { fill: var(--muted); }
+.shed { fill: none; stroke: var(--risk); stroke-width: 2; stroke-dasharray: 3 3; }
+
+/* region panel */
+.region { padding: 16px; display: grid; gap: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 600 .78rem/1 var(--data); letter-spacing: .06em; text-transform: uppercase;
+  padding: 5px 9px; border-radius: 999px; }
+.chip.green { background: var(--ok-bg); color: var(--ok); } .chip.yellow { background: var(--watch-bg); color: var(--watch); }
+.chip.red { background: var(--risk-bg); color: var(--risk); } .chip.grey { background: var(--accent-soft); color: var(--muted); }
+.shed-flag { font-size: .82rem; color: var(--risk); font-weight: 600; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: .9rem; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font: 500 .9rem var(--data); font-variant-numeric: tabular-nums; text-align: right; }
+.kv .total { border-top: 1px solid var(--line); padding-top: 6px; }
+.bar { position: relative; height: 18px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.bar span { position: absolute; top: 0; bottom: 0; }
+.bar .own { background: var(--none); } .bar .help { background: var(--accent); } .bar .fragile { background: repeating-linear-gradient(45deg, var(--watch) 0 4px, transparent 4px 8px); }
+.bar .need { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--fg); }
+.barkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .75rem; color: var(--muted); }
+.barkey i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; }
+.xfers { display: grid; gap: 8px; }
+.xfer { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.xfer .who { font-size: .88rem; min-width: 0; }
+.xfer .mw { font: 500 .88rem var(--data); }
+.xfer .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
+.xfer .acts button { font-size: .78rem; padding: 4px 9px; }
+.xfer.done { opacity: .6; }
+.note { font-size: .78rem; color: var(--muted); }
+.log { font: .78rem/1.5 var(--data); color: var(--muted); max-height: 120px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+
+/* timeline */
+.timeline { padding: 16px; display: grid; gap: 12px; }
+.tl-scroll { overflow-x: auto; }
+.tl { display: grid; grid-template-columns: 150px minmax(560px, 1fr); gap: 6px 12px; align-items: center; min-width: 720px; }
+.tl .name { font-size: .86rem; } .tl .name small { display: block; color: var(--muted); font: .72rem var(--data); }
+.cells { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 22px; gap: 1px; }
+.cells i { display: block; }
+.cells .c0 { background: var(--ok-bg); } .cells .c1 { background: var(--watch); opacity: .55; } .cells .c2 { background: var(--risk); }
+.cells .mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--fg); }
+.cells .warn { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--accent); }
+.cells .cursor { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--accent); opacity: .5; }
+.axis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font: .72rem var(--data); color: var(--muted); }
+.tl-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted); }
+.tl-key i { display: inline-block; width: 12px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+
+/* method */
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.cols section { display: grid; gap: 8px; align-content: start; }
+.cols p, .cols li { font-size: .92rem; color: var(--muted); }
+.cols ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+footer { font-size: .8rem; color: var(--muted); }
+footer a, .cols a { color: var(--accent); }
+
+@media (max-width: 960px) {
+  .console { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Gridline · public grid-stress outlook · replay</div>
+    <h1>Winter Storm Elliott, one day early</h1>
+    <p class="lede">Gridline forecasts tomorrow's demand for each U.S. grid region from public weather data, then checks whether the region and its neighbors can cover it while keeping their own safety margins. Here it replays December 21 to 25, 2022, using only data that was public the day before each hour.</p>
+  </header>
+
+  <div class="stats" aria-label="Results">
+    <div class="stat"><b>5 of 6</b><span>regions that cut power on Dec 23–24 got a red outlook</span></div>
+    <div class="stat lead"><b>23.5 h</b><span>warning before TVA's first outage. Duke: 18.5 h</span></div>
+    <div class="stat"><b>0.5 h</b><span>warning for TVA from the operator's own forecast, which EIA posts the same morning. Duke: none</span></div>
+    <div class="stat"><b>1.6%</b><span>of ordinary region-days in 2022 went red (false or real alarms outside Elliott)</span></div>
+  </div>
+
+  <div class="console">
+    <div class="panel">
+      <div class="map-head">
+        <div><div class="eyebrow">Hour ending, Eastern</div><div class="clock" id="clock">…</div></div>
+        <div class="issued" id="issued">Loading replay data…</div>
+      </div>
+      <svg id="map" viewBox="0 0 900 560" role="img" aria-label="Map of U.S. grid regions colored by stress level"></svg>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i>Covered with own supply</span>
+        <span><i style="background:var(--watch)"></i>Needs neighbors, help is reliable</span>
+        <span><i style="background:var(--risk)"></i>Short even with reliable help</span>
+        <span><i style="background:var(--none)"></i>Supplier only, no customers</span>
+        <span><i style="background:transparent;border:2px dashed var(--risk)"></i>Load shed reported that day</span>
+      </div>
+      <div class="jump" aria-label="Jump to moment">
+        <button data-t="2022-12-22T18:00:00">Dec 22, 1 PM: cold front arrives</button>
+        <button data-t="2022-12-23T17:00:00">Dec 23, 12 PM: TVA sheds load</button>
+        <button data-t="2022-12-24T12:00:00">Dec 24, 7 AM: Duke sheds load</button>
+      </div>
+      <div class="controls">
+        <button class="primary" id="play" aria-label="Play replay">Play</button>
+        <input type="range" id="slider" min="0" max="119" value="0" aria-label="Replay hour">
+      </div>
+    </div>
+
+    <aside class="panel region" id="region" aria-live="polite"></aside>
+  </div>
+
+  <div class="panel timeline">
+    <div style="display:grid;gap:4px">
+      <h2>When the warning came, and when the power went out</h2>
+      <p class="lede">Each row is a region that cut power during Elliott. Cells are hours, Dec 21 to 25 (Eastern). A blue line marks when Gridline's first red outlook for that event would have been public. A dark line marks the first reported outage.</p>
+    </div>
+    <div class="tl-key">
+      <span><i style="background:var(--ok-bg)"></i>Covered</span>
+      <span><i style="background:var(--watch);opacity:.55"></i>Needs neighbors</span>
+      <span><i style="background:var(--risk)"></i>Short</span>
+      <span><i style="background:var(--accent)"></i>Red outlook published</span>
+      <span><i style="background:var(--fg)"></i>First outage reported</span>
+    </div>
+    <div class="tl-scroll"><div class="tl" id="tl"></div></div>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h3>How it decides</h3>
+      <p>Each region needs its forecast demand plus a 10% safety margin. Own supply is the most it produced on a typical peak day over the past year, cut in deep cold because plants fail together. That curve is set from the 2014 Polar Vortex, when 22% of PJM's capacity failed near 0 °F. Anything short is requested from directly connected neighbors.</p>
+    </section>
+    <section>
+      <h3>Why neighbors' help is checked</h3>
+      <p>A neighbor only counts as help if it can give power and still keep its own 10% margin. In Elliott, neighbors stopped sending power to Duke once they were short themselves. In 40 of the 78 red hours above, a check that ignored the donors' own margins would have called the region covered.</p>
+    </section>
+    <section>
+      <h3>What it gets wrong</h3>
+      <ul>
+        <li>It missed Dominion South Carolina, which shed 94 MW for 17 minutes.</li>
+        <li>Duke and Santee Cooper drop to yellow if the weather forecast runs 3 °F too warm. TVA and LG&amp;E stay red at 5 °F.</li>
+        <li>Texas, Idaho and El Paso go red on many summer days that passed without outages.</li>
+        <li>Its demand forecast misses by 5.9% on a typical hour, against 2.9% for operators' own forecasts.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>Data: EIA-930 hourly grid data (U.S. Energy Information Administration), Open-Meteo / ERA5 temperatures, outage record from the FERC–NERC Winter Storm Elliott report. Transfers shown are Gridline's proposals, not what operators did. Approve and Override are a demo of the operator workflow; decisions stay on this page.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function () {
+  const W = 900, H = 560;
+  const STATUS = ["green", "yellow", "red"];
+  const COLOR = ["var(--ok)", "var(--watch)", "var(--risk)"];
+  const LABEL = { green: "Covered", yellow: "Needs neighbors", red: "Short", grey: "Supplier only" };
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const svg = d3.select("#map");
+  let data, idx = 0, sel = "TVA", timer = null, pos = {}, byId = {};
+  const decisions = [];
+
+  const et = t => new Date(new Date(t + "Z").getTime() - 5 * 3600e3);
+  function fmtET(t) {
+    const d = et(t), h = d.getUTCHours();
+    const hh = h === 0 ? "12 AM" : h < 12 ? h + " AM" : h === 12 ? "12 PM" : (h - 12) + " PM";
+    return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${hh}`;
+  }
+  function etDay(t) { const d = et(t); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`; }
+  function issuedFor(t) {  // outlook published noon ET the day before
+    const d = et(t); d.setUTCDate(d.getUTCDate() - 1);
+    return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, 12 PM ET`;
+  }
+  const fmt = v => Math.round(v).toLocaleString("en-US");
+
+  fetch("elliott.json").then(r => r.json()).then(init).catch(() => {
+    document.getElementById("issued").textContent = "Couldn't load the replay data (elliott.json). Serve this folder over HTTP and reload.";
+  });
+
+  function init(d) {
+    data = d;
+    data.bas.forEach(b => byId[b.id] = b);
+    const proj = d3.geoConicEqualArea().parallels([29.5, 45.5]).rotate([96, 0])
+      .fitExtent([[40, 30], [W - 40, H - 30]], { type: "MultiPoint", coordinates: data.bas.map(b => [b.lon, b.lat]) });
+    data.bas.forEach(b => pos[b.id] = proj([b.lon, b.lat]));
+    svg.append("g").selectAll("line").data(data.links.filter(l => pos[l[0]] && pos[l[1]])).join("line")
+      .attr("class", "link").attr("x1", l => pos[l[0]][0]).attr("y1", l => pos[l[0]][1])
+      .attr("x2", l => pos[l[1]][0]).attr("y2", l => pos[l[1]][1]);
+    svg.append("g").attr("id", "flows");
+    svg.append("g").attr("id", "sheds");
+    svg.append("g").attr("id", "nodes");
+    svg.append("g").attr("id", "labels");
+    const slider = document.getElementById("slider");
+    slider.max = data.frames.length - 1;
+    slider.addEventListener("input", e => { stop(); show(+e.target.value); });
+    document.getElementById("play").addEventListener("click", () => timer ? stop() : play());
+    document.querySelectorAll(".jump button").forEach(b => b.addEventListener("click", () => {
+      stop(); const i = data.frames.findIndex(f => f.t === b.dataset.t); if (i >= 0) show(i);
+    }));
+    buildTimeline();
+    show(data.frames.findIndex(f => f.t === "2022-12-23T17:00:00"));
+  }
+
+  function play() {
+    const b = document.getElementById("play"); b.textContent = "Pause"; b.setAttribute("aria-label", "Pause replay");
+    if (idx >= data.frames.length - 1) idx = 0;
+    timer = setInterval(() => { if (idx >= data.frames.length - 1) return stop(); show(idx + 1); }, 320);
+  }
+  function stop() {
+    clearInterval(timer); timer = null;
+    const b = document.getElementById("play"); b.textContent = "Play"; b.setAttribute("aria-label", "Play replay");
+  }
+
+  function shedToday(ba, t) {
+    const ev = data.events[ba]; return ev && ev.days.includes(etDay(t));
+  }
+
+  function show(i) {
+    idx = i; document.getElementById("slider").value = i;
+    const f = data.frames[i];
+    document.getElementById("clock").textContent = fmtET(f.t);
+    document.getElementById("issued").textContent = "Outlook for this hour published " + issuedFor(f.t);
+    const r = id => { const s = f.s[id]; return s ? 3 + Math.sqrt(s[1]) / 18 : 3.5; };
+    const fill = id => f.s[id] ? COLOR[f.s[id][0]] : "var(--none)";
+    const flows = f.x.filter(x => pos[x[0]] && pos[x[1]]);
+    d3.select("#flows").selectAll("path").data(flows, x => x[0] + ">" + x[1]).join("path")
+      .attr("class", x => "flow" + (x[1] === sel || x[0] === sel ? " focus" : ""))
+      .attr("stroke-width", x => Math.min(7, 0.8 + x[2] / 500))
+      .attr("d", x => { const [a, b] = [pos[x[0]], pos[x[1]]]; const mx = (a[0]+b[0])/2 + (b[1]-a[1])*.12, my = (a[1]+b[1])/2 - (b[0]-a[0])*.12; return `M${a[0]},${a[1]}Q${mx},${my} ${b[0]},${b[1]}`; });
+    const sheds = Object.keys(data.events).filter(b => pos[b] && shedToday(b, f.t));
+    d3.select("#sheds").selectAll("circle").data(sheds, b => b).join("circle")
+      .attr("class", "shed").attr("cx", b => pos[b][0]).attr("cy", b => pos[b][1]).attr("r", b => r(b) + 6);
+    d3.select("#nodes").selectAll("circle").data(data.bas, b => b.id).join("circle")
+      .attr("class", b => "node" + (b.id === sel ? " sel" : ""))
+      .attr("cx", b => pos[b.id][0]).attr("cy", b => pos[b.id][1]).attr("r", b => r(b.id)).attr("fill", b => fill(b.id))
+      .on("click", (e, b) => { sel = b.id; show(idx); })
+      .selectAll("title").data(b => [b]).join("title").text(b => b.name);
+    const big = data.bas.filter(b => b.id === sel || (f.s[b.id] && (f.s[b.id][1] > 9000 || f.s[b.id][0] === 2)) || data.events[b.id]);
+    d3.select("#labels").selectAll("text").data(big, b => b.id).join("text")
+      .attr("class", b => "lbl" + (f.s[b.id] ? "" : " dim")).attr("x", b => pos[b.id][0] + r(b.id) + 3).attr("y", b => pos[b.id][1] + 3.5).text(b => b.id);
+    renderRegion(f);
+    document.querySelectorAll(".cells .cursor").forEach(c => c.style.left = (100 * i / data.frames.length) + "%");
+  }
+
+  function renderRegion(f) {
+    const el = document.getElementById("region"), b = byId[sel], s = f.s[sel];
+    const incoming = f.x.filter(x => x[1] === sel), outgoing = f.x.filter(x => x[0] === sel);
+    let html = `<div style="display:grid;gap:6px"><div class="eyebrow">${sel}</div><h2>${b ? b.name : sel}</h2></div>`;
+    if (!s) {
+      html += `<div><span class="chip grey">${LABEL.grey}</span></div>
+        <p class="note">${b && b.kind === "external" ? "Outside the U.S. and not in EIA data. Gridline assumes it keeps sending its typical amount." : "A power plant group with no customers of its own. It only supplies others."}</p>`;
+      html += xferList(outgoing, "Proposed exports this hour", true);
+      el.innerHTML = html; return;
+    }
+    const [code, fcst, cap, need, cov, naive] = s, st = STATUS[code];
+    const req = fcst * 1.1, uncovered = Math.max(0, need - cov);
+    const say = st === "green" ? "Has enough of its own supply for the forecast plus a 10% safety margin."
+      : st === "yellow" ? `Needs ${fmt(need)} MW from neighbors to keep its safety margin. Neighbors with real spare power can cover it.`
+      : `Still ${fmt(uncovered)} MW short after all reliable neighbor help. Controlled outages are possible.`;
+    html += `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip ${st}">${LABEL[st]}</span>
+      ${shedToday(sel, f.t) ? '<span class="shed-flag">Load shed reported this day</span>' : ""}</div>
+      <p>${say}</p>`;
+    const max = Math.max(req, cap + cov, cap + naive) * 1.04, pc = v => (100 * v / max).toFixed(2) + "%";
+    html += `<div style="display:grid;gap:6px"><div class="bar" role="img" aria-label="Supply compared with what is needed">
+      <span class="own" style="left:0;width:${pc(Math.min(cap, max))}"></span>
+      <span class="help" style="left:${pc(cap)};width:${pc(cov)}"></span>
+      <span class="fragile" style="left:${pc(cap + cov)};width:${pc(Math.max(0, naive - cov))}"></span>
+      <span class="need" style="left:${pc(req)}"></span></div>
+      <div class="barkey"><span><i style="background:var(--none)"></i>Own supply</span><span><i style="background:var(--accent)"></i>Reliable help</span>
+      <span><i style="background:var(--watch)"></i>Fragile help</span><span><i style="background:var(--fg);width:2px"></i>Needed</span></div></div>`;
+    html += `<dl class="kv">
+      <dt>Forecast demand</dt><dd>${fmt(fcst)} MW</dd>
+      <dt>Needed with 10% margin</dt><dd>${fmt(req)} MW</dd>
+      <dt>Own supply, cold-adjusted</dt><dd>${fmt(cap)} MW</dd>
+      <dt>Reliable help planned</dt><dd>${fmt(cov)} MW</dd>
+      <dt>Help a donor-blind check counts</dt><dd>${fmt(naive)} MW</dd>
+      <dt class="total">Still short</dt><dd class="total">${fmt(uncovered)} MW</dd></dl>`;
+    html += xferList(incoming, "Proposed transfers into " + sel, false);
+    html += `<div style="display:grid;gap:4px"><div class="eyebrow">Decision log</div><ul class="log" id="log">${
+      decisions.length ? decisions.map(d => `<li>${d}</li>`).join("") : "<li>No decisions yet.</li>"}</ul></div>`;
+    el.innerHTML = html;
+    el.querySelectorAll("[data-act]").forEach(btn => btn.addEventListener("click", () => {
+      const row = btn.closest(".xfer"); row.classList.add("done");
+      row.querySelectorAll("button").forEach(x => x.disabled = true);
+      decisions.unshift(`${fmtET(f.t)} · ${btn.dataset.act} ${btn.dataset.mw} MW ${btn.dataset.src}→${sel}`);
+      document.getElementById("log").innerHTML = decisions.map(d => `<li>${d}</li>`).join("");
+    }));
+  }
+
+  function xferList(list, title, out) {
+    if (!list.length) return `<div style="display:grid;gap:6px"><div class="eyebrow">${title}</div><p class="note">None this hour.</p></div>`;
+    return `<div class="xfers"><div class="eyebrow">${title}</div>${list.sort((a, b) => b[2] - a[2]).map(x => {
+      const other = out ? x[1] : x[0], nm = byId[other] ? byId[other].name : other;
+      return `<div class="xfer"><div class="who">${out ? "To" : "From"} ${nm} <span class="note">(${other})</span></div><div class="mw">${fmt(x[2])} MW</div>
+        ${out ? "" : `<div class="acts"><button data-act="Approved" data-src="${x[0]}" data-mw="${fmt(x[2])}">Approve</button><button data-act="Overrode" data-src="${x[0]}" data-mw="${fmt(x[2])}">Override</button></div>`}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function buildTimeline() {
+    const tl = document.getElementById("tl"), n = data.frames.length;
+    const rows = ["TVA", "DUK", "CPLE", "LGEE", "SC", "SCEG"];
+    let html = `<div></div><div class="axis">${["Dec 21","Dec 22","Dec 23","Dec 24","Dec 25"].map(d => `<span>${d}</span>`).join("")}</div>`;
+    rows.forEach(ba => {
+      const ev = data.events[ba];
+      const cells = data.frames.map(f => { const s = f.s[ba]; return `<i class="c${s ? s[0] : 0}"></i>`; }).join("");
+      let marks = "";
+      if (ev.start_utc) {
+        const st = new Date(ev.start_utc.replace(" ", "T") + ":00Z").getTime(), t0 = new Date(data.frames[0].t + "Z").getTime() - 3600e3;
+        marks += `<span class="mark" style="left:${(100 * (st - t0) / (n * 3600e3)).toFixed(2)}%" title="First outage"></span>`;
+      }
+      const firstRed = data.frames.findIndex(f => f.s[ba] && f.s[ba][0] === 2 && ev.days.includes(etDay(f.t)));
+      let warned = "No red outlook";
+      if (firstRed >= 0) {
+        const t = data.frames[firstRed].t, d = et(t); d.setUTCHours(12, 0, 0, 0); d.setUTCDate(d.getUTCDate() - 1);
+        const pubUTC = d.getTime() + 5 * 3600e3, t0 = new Date(data.frames[0].t + "Z").getTime() - 3600e3;
+        marks += `<span class="warn" style="left:${(100 * (pubUTC - t0) / (n * 3600e3)).toFixed(2)}%" title="Red outlook published"></span>`;
+        warned = "Warned " + issuedFor(t);
+      }
+      html += `<div class="name">${byId[ba] ? byId[ba].name : ba}<small>${warned}</small></div>
+        <div class="cells" title="${ev.note}">${cells}${marks}<span class="cursor"></span></div>`;
+    });
+    tl.innerHTML = html;
+  }
+})();
+</script>

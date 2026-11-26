@@ -1,0 +1,278 @@
+{
+  "forecast_accuracy": {
+    "gridline_median_error_pct": 5.9,
+    "operator_median_error_pct": 2.9,
+    "period": "2022-03-01 to 2022-12-31"
+  },
+  "elliott_gridline": [
+    {
+      "ba": "TVA",
+      "flagged_red": true,
+      "red_hours": 26,
+      "warning_hours_before_shed": 23.5,
+      "max_uncovered_mw": 10760.0
+    },
+    {
+      "ba": "DUK",
+      "flagged_red": true,
+      "red_hours": 5,
+      "warning_hours_before_shed": 18.5,
+      "max_uncovered_mw": 1128.0
+    },
+    {
+      "ba": "CPLE",
+      "flagged_red": true,
+      "red_hours": 4,
+      "warning_hours_before_shed": 18.5,
+      "max_uncovered_mw": 652.0
+    },
+    {
+      "ba": "LGEE",
+      "flagged_red": true,
+      "red_hours": 26,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 2149.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": true,
+      "red_hours": 5,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 1272.0
+    },
+    {
+      "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "elliott_gridline_no_cold_derate": [
+    {
+      "ba": "TVA",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "DUK",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "CPLE",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "LGEE",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    }
+  ],
+  "elliott_operator_forecast": [
+    {
+      "ba": "TVA",
+      "flagged_red": true,
+      "red_hours": 41,
+      "warning_hours_before_shed": 0.5,
+      "max_uncovered_mw": 11241.0
+    },
+    {
+      "ba": "DUK",
+      "flagged_red": true,
+      "red_hours": 13,
+      "warning_hours_before_shed": -4.5,
+      "max_uncovered_mw": 3669.0
+    },
+    {
+      "ba": "CPLE",
+      "flagged_red": true,
+      "red_hours": 14,
+      "warning_hours_before_shed": -4.5,
+      "max_uncovered_mw": 2240.0
+    },
+    {
+      "ba": "LGEE",
+      "flagged_red": true,
+      "red_hours": 40,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 2104.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": true,
+      "red_hours": 13,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 2256.0
+    },
+    {
+      "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "elliott_temps_3F_too_warm": [
+    {
+      "ba": "TVA",
+      "flagged_red": true,
+      "red_hours": 16,
+      "warning_hours_before_shed": 23.5,
+      "max_uncovered_mw": 7542.0
+    },
+    {
+      "ba": "DUK",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "CPLE",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "LGEE",
+      "flagged_red": true,
+      "red_hours": 16,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 1772.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "elliott_temps_5F_too_warm": [
+    {
+      "ba": "TVA",
+      "flagged_red": true,
+      "red_hours": 14,
+      "warning_hours_before_shed": 23.5,
+      "max_uncovered_mw": 6336.0
+    },
+    {
+      "ba": "DUK",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "CPLE",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "LGEE",
+      "flagged_red": true,
+      "red_hours": 14,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 1385.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "year_2022_red_alerts_outside_elliott": {
+    "ba_days": 19080,
+    "red_ba_days": 311,
+    "red_rate_pct": 1.63,
+    "red_by_ba": {
+      "ERCO": 50,
+      "TIDC": 46,
+      "IPCO": 43,
+      "EPE": 30,
+      "ISNE": 18,
+      "NEVP": 13,
+      "TVA": 13,
+      "PSCO": 12,
+      "AZPS": 11,
+      "CISO": 10,
+      "LGEE": 8,
+      "SWPP": 8,
+      "PGE": 7,
+      "TAL": 7,
+      "MISO": 7,
+      "NYIS": 4,
+      "AECI": 3,
+      "SC": 3,
+      "PJM": 3,
+      "PSEI": 3,
+      "PACW": 2,
+      "WAUW": 2,
+      "DUK": 2,
+      "CPLE": 2,
+      "HST": 1,
+      "AVA": 1,
+      "SCL": 1,
+      "TEPC": 1
+    }
+  },
+  "california_red_days_2022": [
+    "2022-08-31",
+    "2022-09-01",
+    "2022-09-02",
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06",
+    "2022-09-07",
+    "2022-09-08",
+    "2022-09-09"
+  ],
+  "fragile_help": {
+    "red_hours_at_shedding_bas": 78,
+    "of_which_donor_blind_check_says_covered": 40
+  }
+}
