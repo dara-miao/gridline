@@ -1,0 +1,626 @@
+{
+  "forecast": {
+    "linear": {
+      "typical_error_mar_nov_2022_pct": 5.18,
+      "share_of_hours_demand_above_high_end_pct": 56.5,
+      "elliott_peaks": {
+        "CPLE": {
+          "actual_peak": 12808,
+          "expected_miss_pct": -11.8,
+          "high_end_miss_pct": -11.8
+        },
+        "DUK": {
+          "actual_peak": 20879,
+          "expected_miss_pct": -9.8,
+          "high_end_miss_pct": -9.8
+        },
+        "LGEE": {
+          "actual_peak": 7544,
+          "expected_miss_pct": -11.1,
+          "high_end_miss_pct": -11.1
+        },
+        "MISO": {
+          "actual_peak": 101533,
+          "expected_miss_pct": -10.1,
+          "high_end_miss_pct": -10.1
+        },
+        "PJM": {
+          "actual_peak": 135328,
+          "expected_miss_pct": -6.8,
+          "high_end_miss_pct": -6.8
+        },
+        "SC": {
+          "actual_peak": 5342,
+          "expected_miss_pct": -15.9,
+          "high_end_miss_pct": -15.9
+        },
+        "SCEG": {
+          "actual_peak": 4756,
+          "expected_miss_pct": -10.9,
+          "high_end_miss_pct": -10.9
+        },
+        "SOCO": {
+          "actual_peak": 45131,
+          "expected_miss_pct": -6.3,
+          "high_end_miss_pct": -6.3
+        },
+        "TVA": {
+          "actual_peak": 33225,
+          "expected_miss_pct": -7.0,
+          "high_end_miss_pct": -7.0
+        }
+      },
+      "uri_peaks": {
+        "AECI": {
+          "actual_peak": 5990,
+          "expected_miss_pct": -13.1,
+          "high_end_miss_pct": -13.1
+        },
+        "MISO": {
+          "actual_peak": 98962,
+          "expected_miss_pct": -13.3,
+          "high_end_miss_pct": -13.3
+        },
+        "SOCO": {
+          "actual_peak": 40922,
+          "expected_miss_pct": -10.1,
+          "high_end_miss_pct": -10.1
+        },
+        "SWPP": {
+          "actual_peak": 43476,
+          "expected_miss_pct": -5.4,
+          "high_end_miss_pct": -5.4
+        },
+        "TVA": {
+          "actual_peak": 28511,
+          "expected_miss_pct": -3.8,
+          "high_end_miss_pct": -3.8
+        }
+      }
+    },
+    "linear_v2": {
+      "typical_error_mar_nov_2022_pct": 5.27,
+      "share_of_hours_demand_above_high_end_pct": 11.6,
+      "elliott_peaks": {
+        "CPLE": {
+          "actual_peak": 12808,
+          "expected_miss_pct": -15.6,
+          "high_end_miss_pct": -1.1
+        },
+        "DUK": {
+          "actual_peak": 20879,
+          "expected_miss_pct": -9.7,
+          "high_end_miss_pct": 2.2
+        },
+        "LGEE": {
+          "actual_peak": 7544,
+          "expected_miss_pct": -9.1,
+          "high_end_miss_pct": 2.3
+        },
+        "MISO": {
+          "actual_peak": 101533,
+          "expected_miss_pct": -9.2,
+          "high_end_miss_pct": -1.7
+        },
+        "PJM": {
+          "actual_peak": 135328,
+          "expected_miss_pct": -4.0,
+          "high_end_miss_pct": 3.8
+        },
+        "SC": {
+          "actual_peak": 5342,
+          "expected_miss_pct": -16.2,
+          "high_end_miss_pct": 6.8
+        },
+        "SCEG": {
+          "actual_peak": 4756,
+          "expected_miss_pct": -12.8,
+          "high_end_miss_pct": 1.9
+        },
+        "SOCO": {
+          "actual_peak": 45131,
+          "expected_miss_pct": -8.1,
+          "high_end_miss_pct": 5.4
+        },
+        "TVA": {
+          "actual_peak": 33225,
+          "expected_miss_pct": -4.7,
+          "high_end_miss_pct": 6.8
+        }
+      },
+      "uri_peaks": {
+        "AECI": {
+          "actual_peak": 5990,
+          "expected_miss_pct": -7.9,
+          "high_end_miss_pct": 0.7
+        },
+        "MISO": {
+          "actual_peak": 98962,
+          "expected_miss_pct": -15.3,
+          "high_end_miss_pct": -7.5
+        },
+        "SOCO": {
+          "actual_peak": 40922,
+          "expected_miss_pct": -14.0,
+          "high_end_miss_pct": -6.3
+        },
+        "SWPP": {
+          "actual_peak": 43476,
+          "expected_miss_pct": -4.0,
+          "high_end_miss_pct": 2.7
+        },
+        "TVA": {
+          "actual_peak": 28511,
+          "expected_miss_pct": -8.3,
+          "high_end_miss_pct": 4.2
+        }
+      }
+    }
+  },
+  "replay": {
+    "v1_cold_cut": {
+      "elliott": [
+        {
+          "ba": "TVA",
+          "flagged_red": true,
+          "red_hours": 24,
+          "warning_hours_before_shed": 23.5,
+          "max_uncovered_mw": 10056.0
+        },
+        {
+          "ba": "DUK",
+          "flagged_red": true,
+          "red_hours": 10,
+          "warning_hours_before_shed": 18.5,
+          "max_uncovered_mw": 2606.0
+        },
+        {
+          "ba": "CPLE",
+          "flagged_red": true,
+          "red_hours": 7,
+          "warning_hours_before_shed": 18.5,
+          "max_uncovered_mw": 509.0
+        },
+        {
+          "ba": "LGEE",
+          "flagged_red": true,
+          "red_hours": 23,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 2363.0
+        },
+        {
+          "ba": "SC",
+          "flagged_red": true,
+          "red_hours": 7,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 1135.0
+        },
+        {
+          "ba": "SCEG",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0.0
+        }
+      ],
+      "uri": [
+        {
+          "ba": "ERCO",
+          "flagged_red": true,
+          "red_hours": 32,
+          "warning_hours_before_shed": 14.4,
+          "max_uncovered_mw": 7335.0
+        },
+        {
+          "ba": "SWPP",
+          "flagged_red": true,
+          "red_hours": 40,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 10213.0
+        },
+        {
+          "ba": "MISO",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0.0
+        }
+      ],
+      "red_rate_2022_pct": 1.69,
+      "red_rate_mar_dec_2021_pct": 1.69,
+      "california_red_days_2022": [
+        "08-16",
+        "08-31",
+        "09-01",
+        "09-02",
+        "09-03",
+        "09-04",
+        "09-05",
+        "09-06",
+        "09-07",
+        "09-08",
+        "09-09"
+      ]
+    },
+    "v2_expected": {
+      "elliott": [
+        {
+          "ba": "TVA",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "DUK",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "CPLE",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "LGEE",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "SC",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "SCEG",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        }
+      ],
+      "uri": [
+        {
+          "ba": "ERCO",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "SWPP",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        },
+        {
+          "ba": "MISO",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0
+        }
+      ],
+      "red_rate_2022_pct": 1.99,
+      "red_rate_mar_dec_2021_pct": 1.95,
+      "california_red_days_2022": [
+        "08-16",
+        "08-31",
+        "09-01",
+        "09-02",
+        "09-03",
+        "09-04",
+        "09-05",
+        "09-06",
+        "09-07",
+        "09-08",
+        "09-09"
+      ]
+    },
+    "v2_high": {
+      "elliott": [
+        {
+          "ba": "TVA",
+          "flagged_red": true,
+          "red_hours": 24,
+          "warning_hours_before_shed": 23.5,
+          "max_uncovered_mw": 6907.0
+        },
+        {
+          "ba": "DUK",
+          "flagged_red": true,
+          "red_hours": 4,
+          "warning_hours_before_shed": 18.5,
+          "max_uncovered_mw": 1385.0
+        },
+        {
+          "ba": "CPLE",
+          "flagged_red": true,
+          "red_hours": 4,
+          "warning_hours_before_shed": 18.5,
+          "max_uncovered_mw": 1740.0
+        },
+        {
+          "ba": "LGEE",
+          "flagged_red": true,
+          "red_hours": 10,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 1711.0
+        },
+        {
+          "ba": "SC",
+          "flagged_red": true,
+          "red_hours": 18,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 2385.0
+        },
+        {
+          "ba": "SCEG",
+          "flagged_red": true,
+          "red_hours": 8,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 224.0
+        }
+      ],
+      "uri": [
+        {
+          "ba": "ERCO",
+          "flagged_red": true,
+          "red_hours": 18,
+          "warning_hours_before_shed": 14.4,
+          "max_uncovered_mw": 6018.0
+        },
+        {
+          "ba": "SWPP",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0.0
+        },
+        {
+          "ba": "MISO",
+          "flagged_red": false,
+          "red_hours": 0,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 0.0
+        }
+      ],
+      "red_rate_2022_pct": 9.15,
+      "red_rate_mar_dec_2021_pct": 11.78,
+      "california_red_days_2022": [
+        "04-07",
+        "04-08",
+        "06-09",
+        "06-10",
+        "06-11",
+        "06-21",
+        "06-22",
+        "06-23",
+        "06-24",
+        "06-27",
+        "06-28",
+        "06-29",
+        "06-30",
+        "07-08",
+        "07-10",
+        "07-11",
+        "07-12",
+        "07-13",
+        "07-14",
+        "07-15",
+        "07-16",
+        "07-17",
+        "07-18",
+        "07-19",
+        "07-20",
+        "07-21",
+        "07-22",
+        "07-25",
+        "07-26",
+        "07-27",
+        "07-28",
+        "07-29",
+        "07-30",
+        "07-31",
+        "08-01",
+        "08-02",
+        "08-03",
+        "08-04",
+        "08-05",
+        "08-07",
+        "08-08",
+        "08-09",
+        "08-10",
+        "08-11",
+        "08-12",
+        "08-13",
+        "08-14",
+        "08-15",
+        "08-16",
+        "08-17",
+        "08-18",
+        "08-19",
+        "08-21",
+        "08-22",
+        "08-23",
+        "08-24",
+        "08-25",
+        "08-26",
+        "08-29",
+        "08-30",
+        "08-31",
+        "09-01",
+        "09-02",
+        "09-03",
+        "09-04",
+        "09-05",
+        "09-06",
+        "09-07",
+        "09-08",
+        "09-09",
+        "09-10"
+      ]
+    },
+    "v2_high_cut": {
+      "elliott": [
+        {
+          "ba": "TVA",
+          "flagged_red": true,
+          "red_hours": 47,
+          "warning_hours_before_shed": 23.5,
+          "max_uncovered_mw": 15112.0
+        },
+        {
+          "ba": "DUK",
+          "flagged_red": true,
+          "red_hours": 23,
+          "warning_hours_before_shed": 18.5,
+          "max_uncovered_mw": 5791.0
+        },
+        {
+          "ba": "CPLE",
+          "flagged_red": true,
+          "red_hours": 19,
+          "warning_hours_before_shed": 18.5,
+          "max_uncovered_mw": 2362.0
+        },
+        {
+          "ba": "LGEE",
+          "flagged_red": true,
+          "red_hours": 43,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 3467.0
+        },
+        {
+          "ba": "SC",
+          "flagged_red": true,
+          "red_hours": 24,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 2408.0
+        },
+        {
+          "ba": "SCEG",
+          "flagged_red": true,
+          "red_hours": 15,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 487.0
+        }
+      ],
+      "uri": [
+        {
+          "ba": "ERCO",
+          "flagged_red": true,
+          "red_hours": 43,
+          "warning_hours_before_shed": 14.4,
+          "max_uncovered_mw": 14069.0
+        },
+        {
+          "ba": "SWPP",
+          "flagged_red": true,
+          "red_hours": 48,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 14232.0
+        },
+        {
+          "ba": "MISO",
+          "flagged_red": true,
+          "red_hours": 10,
+          "warning_hours_before_shed": null,
+          "max_uncovered_mw": 6742.0
+        }
+      ],
+      "red_rate_2022_pct": 9.61,
+      "red_rate_mar_dec_2021_pct": 11.79,
+      "california_red_days_2022": [
+        "04-07",
+        "04-08",
+        "06-09",
+        "06-10",
+        "06-11",
+        "06-21",
+        "06-22",
+        "06-23",
+        "06-24",
+        "06-27",
+        "06-28",
+        "06-29",
+        "06-30",
+        "07-08",
+        "07-10",
+        "07-11",
+        "07-12",
+        "07-13",
+        "07-14",
+        "07-15",
+        "07-16",
+        "07-17",
+        "07-18",
+        "07-19",
+        "07-20",
+        "07-21",
+        "07-22",
+        "07-25",
+        "07-26",
+        "07-27",
+        "07-28",
+        "07-29",
+        "07-30",
+        "07-31",
+        "08-01",
+        "08-02",
+        "08-03",
+        "08-04",
+        "08-05",
+        "08-07",
+        "08-08",
+        "08-09",
+        "08-10",
+        "08-11",
+        "08-12",
+        "08-13",
+        "08-14",
+        "08-15",
+        "08-16",
+        "08-17",
+        "08-18",
+        "08-19",
+        "08-21",
+        "08-22",
+        "08-23",
+        "08-24",
+        "08-25",
+        "08-26",
+        "08-29",
+        "08-30",
+        "08-31",
+        "09-01",
+        "09-02",
+        "09-03",
+        "09-04",
+        "09-05",
+        "09-06",
+        "09-07",
+        "09-08",
+        "09-09",
+        "09-10"
+      ]
+    }
+  },
+  "tva_check_v2_high": {
+    "supply_estimate_mw": 27633,
+    "actual_max_generation_mw": 28039,
+    "planned_demand_high_end_max_mw": 35480,
+    "actual_max_demand_mw": 33225,
+    "max_uncovered_mw": 6907,
+    "actual_max_load_shed_mw": 3000
+  }
+}

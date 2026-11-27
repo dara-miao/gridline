@@ -1,0 +1,108 @@
+{
+  "rule": "lowest error on hours below 20 F, Jan 2021 - Nov 2022 (Elliott held out)",
+  "winner": "linear_v2:local",
+  "candidates": [
+    {
+      "model": "v1 (1 year)",
+      "kind": "linear",
+      "cold_hours_error_pct": 6.65,
+      "all_hours_error_pct": 5.36,
+      "uri_peak_miss_pct": {
+        "AECI": -13.1,
+        "MISO": -13.3,
+        "SOCO": -10.1,
+        "SWPP": -5.4,
+        "TVA": -3.8
+      },
+      "elliott_peak_miss_pct": {
+        "CPLE": -11.8,
+        "DUK": -9.8,
+        "LGEE": -11.1,
+        "MISO": -10.1,
+        "PJM": -6.8,
+        "SC": -15.9,
+        "SCEG": -10.9,
+        "SOCO": -6.3,
+        "TVA": -7.0
+      },
+      "shared_tail_coefficient_dec2022": null
+    },
+    {
+      "model": "v2, no cold tail",
+      "kind": "linear_v2:none",
+      "cold_hours_error_pct": 7.29,
+      "all_hours_error_pct": 5.29,
+      "uri_peak_miss_pct": {
+        "AECI": -11.2,
+        "MISO": -17.0,
+        "SOCO": -14.0,
+        "SWPP": -9.1,
+        "TVA": -8.4
+      },
+      "elliott_peak_miss_pct": {
+        "CPLE": -15.7,
+        "DUK": -11.3,
+        "LGEE": -12.1,
+        "MISO": -11.9,
+        "PJM": -6.9,
+        "SC": -16.2,
+        "SCEG": -13.5,
+        "SOCO": -8.1,
+        "TVA": -6.3
+      },
+      "shared_tail_coefficient_dec2022": 0.0
+    },
+    {
+      "model": "v2, own cold tail per region",
+      "kind": "linear_v2:local",
+      "cold_hours_error_pct": 5.8,
+      "all_hours_error_pct": 5.28,
+      "uri_peak_miss_pct": {
+        "AECI": 7.6,
+        "MISO": -11.7,
+        "SOCO": -14.0,
+        "SWPP": 3.6,
+        "TVA": 45.3
+      },
+      "elliott_peak_miss_pct": {
+        "CPLE": 27.1,
+        "DUK": 58.8,
+        "LGEE": 3.6,
+        "MISO": -5.3,
+        "PJM": 1.6,
+        "SC": -16.2,
+        "SCEG": -13.5,
+        "SOCO": -8.1,
+        "TVA": 40.1
+      },
+      "shared_tail_coefficient_dec2022": 0.0
+    },
+    {
+      "model": "v2, shared cold tail",
+      "kind": "linear_v2:pooled",
+      "cold_hours_error_pct": 5.99,
+      "all_hours_error_pct": 5.29,
+      "uri_peak_miss_pct": {
+        "AECI": -7.9,
+        "MISO": -15.3,
+        "SOCO": -14.0,
+        "SWPP": -4.0,
+        "TVA": -8.3
+      },
+      "elliott_peak_miss_pct": {
+        "CPLE": -15.6,
+        "DUK": -9.7,
+        "LGEE": -9.1,
+        "MISO": -9.2,
+        "PJM": -4.0,
+        "SC": -16.2,
+        "SCEG": -12.8,
+        "SOCO": -8.1,
+        "TVA": -4.7
+      },
+      "shared_tail_coefficient_dec2022": 0.0027364175041132417
+    }
+  ],
+  "decision": "The rule picked the per-region cold tail by 0.2 points of median error, but that model overshoots TVA's Uri peak by 45% (inside the selection window) and Elliott's by 40%: a median ignores the extreme hours a warning system exists for. Used the shared cold tail instead, based on its Uri behavior; Elliott stayed held out.",
+  "used": "linear_v2:pooled"
+}

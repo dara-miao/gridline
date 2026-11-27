@@ -61,3 +61,20 @@ def test_forecast_never_trains_on_the_month_it_predicts():
     demand.loc["2022-03"] = 5000.0  # a jump the model must not have seen
     f = forecast.forecast_ba(demand, temp, "TVA", "2022-03-01", "2022-03-31 23:00")
     assert f.max() < 1500
+
+
+def test_plan_uses_high_end_only_in_rare_weather():
+    import numpy as np
+    from gridline import forecast as fc
+    idx = pd.date_range("2018-01-01", "2022-12-31 23:00", freq="h")
+    rng = np.random.default_rng(0)
+    temp = pd.Series(50 + 15 * np.sin(np.arange(len(idx)) * 2 * np.pi / 8766) + rng.normal(0, 3, len(idx)), index=idx)
+    temp.loc["2022-12-23"] = -20.0  # far colder than anything in training
+    demand = 1000 + 20 * np.maximum(0, 65 - temp) + rng.normal(0, 20, len(idx))
+    bal = pd.DataFrame({"ba": "TVA", "utc": idx, "demand": demand.values})
+    wx = pd.DataFrame({"ba": "TVA", "utc": idx, "temp_f": temp.values})
+    p = fc.plan(bal, wx, "2022-12-01", "2022-12-31 23:00").set_index("utc")
+    rare_day, normal_day = p.loc["2022-12-23"], p.loc["2022-12-10"]
+    assert rare_day.rare.all() and not normal_day.rare.any()
+    assert (rare_day.gl_fcst >= rare_day.gl_expected).all()
+    assert (normal_day.gl_fcst == normal_day.gl_expected).all()

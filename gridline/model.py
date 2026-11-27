@@ -38,7 +38,9 @@ RESERVE = 0.10
 RED_TOL = 0.01  # ignore uncovered amounts below 1% of forecast demand
 LAG_DAYS = 2  # interchange data publishes with a 2-day lag; be conservative
 
-# Cold-weather derate. In extreme cold, plants fail together (frozen gas
+# Cold-weather derate (v1 only; off by default since v2, kept for comparison).
+# Checked against Elliott, it cut supply far more than what happened in the
+# regions that shed load. In extreme cold, plants fail together (frozen gas
 # supply, frozen instruments, fuel-handling problems), so "what this BA has
 # shown it can produce" overstates what it will have. Calibrated BEFORE looking
 # at Elliott, from the January 2014 Polar Vortex, when ~22% of PJM's capacity

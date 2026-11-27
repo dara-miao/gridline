@@ -33,6 +33,15 @@ ELLIOTT_SHED = {
 }
 
 
+# Winter Storm Uri, Feb 2021 (FERC-NERC report). Start time published only for ERCOT.
+URI_SHED = {
+    "ERCO": {"days": ["2021-02-15", "2021-02-16", "2021-02-17", "2021-02-18"], "start_utc": "2021-02-15 07:25",
+             "note": "Up to 20,000 MW, nearly three days. First shed 1:25 a.m. CT Feb 15"},
+    "SWPP": {"days": ["2021-02-15", "2021-02-16"], "start_utc": None, "note": "About 5 hours total, up to 2,700 MW"},
+    "MISO": {"days": ["2021-02-15", "2021-02-16"], "start_utc": None, "note": "MISO South, over 2 hours, up to 700 MW"},
+}
+
+
 def _issue_time(utc: pd.Series, mode: str) -> pd.Series:
     """When the outlook for this hour would have been public.
 
@@ -54,8 +63,11 @@ def daily_low(temp_bias_f: float = 0.0) -> dict:
 
 
 def run(start: str, end: str, mode: str = "gridline", reserve: float = model.RESERVE,
-        fcst_df: pd.DataFrame | None = None, cold_derate: bool = True,
-        temp_bias_f: float = 0.0, cap_df: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+        fcst_df: pd.DataFrame | None = None, cold_derate: bool = False,
+        temp_bias_f: float = 0.0, cap_df: pd.DataFrame | None = None,
+        use_high: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """use_high: plan against the high end of the demand range (gl_hi) instead of
+    the expected value. Only meaningful for forecasts that carry a range."""
     bal = pd.read_parquet(PROCESSED / "balance.parquet")
     lows = daily_low(temp_bias_f) if cold_derate else {}
     cap = cap_df if cap_df is not None else pd.read_parquet(PROCESSED / "capability.parquet")
@@ -66,7 +78,8 @@ def run(start: str, end: str, mode: str = "gridline", reserve: float = model.RES
     ext_cap = ext.groupby(["day", "src"]).limit.sum()
     if mode == "gridline":
         f = fcst_df if fcst_df is not None else pd.read_parquet(PROCESSED / "gl_forecast.parquet")
-        f = f.rename(columns={"gl_fcst": "f"})
+        col = "gl_hi" if use_high and "gl_hi" in f.columns else "gl_fcst"
+        f = f[["ba", "utc", col]].rename(columns={col: "f"})
     else:
         f = bal[["ba", "utc", "fcst"]].rename(columns={"fcst": "f"})
     f = f[(f.utc >= start) & (f.utc <= end)].dropna()
@@ -109,10 +122,10 @@ def daily(res: pd.DataFrame) -> pd.DataFrame:
     return out.drop(columns="lvl")
 
 
-def evaluate_event(res: pd.DataFrame) -> pd.DataFrame:
+def evaluate_event(res: pd.DataFrame, events: dict | None = None) -> pd.DataFrame:
     """Did each BA that shed load get a red outlook, and how early?"""
     rows = []
-    for ba, ev in ELLIOTT_SHED.items():
+    for ba, ev in (events or ELLIOTT_SHED).items():
         r = res[(res.ba == ba) & (res.status == "red")]
         days = [pd.Timestamp(d) for d in ev["days"]]
         in_window = r[(r.utc + EASTERN).dt.floor("D").isin(days)]

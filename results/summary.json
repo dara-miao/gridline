@@ -1,54 +1,78 @@
 {
   "forecast_accuracy": {
-    "gridline_median_error_pct": 5.9,
-    "operator_median_error_pct": 2.9,
+    "gridline_typical_error_pct": 5.2,
+    "operator_typical_error_pct": 2.9,
     "period": "2022-03-01 to 2022-12-31"
   },
+  "rare_weather_share_of_hours_2022_pct": 0.39,
   "elliott_gridline": [
     {
       "ba": "TVA",
       "flagged_red": true,
-      "red_hours": 26,
+      "red_hours": 23,
       "warning_hours_before_shed": 23.5,
-      "max_uncovered_mw": 10760.0
+      "max_uncovered_mw": 6907.0
     },
     {
       "ba": "DUK",
       "flagged_red": true,
-      "red_hours": 5,
+      "red_hours": 4,
       "warning_hours_before_shed": 18.5,
-      "max_uncovered_mw": 1128.0
+      "max_uncovered_mw": 1385.0
     },
     {
       "ba": "CPLE",
       "flagged_red": true,
-      "red_hours": 4,
+      "red_hours": 3,
       "warning_hours_before_shed": 18.5,
-      "max_uncovered_mw": 652.0
+      "max_uncovered_mw": 1740.0
     },
     {
       "ba": "LGEE",
       "flagged_red": true,
-      "red_hours": 26,
+      "red_hours": 7,
       "warning_hours_before_shed": null,
-      "max_uncovered_mw": 2149.0
+      "max_uncovered_mw": 666.0
     },
     {
       "ba": "SC",
       "flagged_red": true,
-      "red_hours": 5,
+      "red_hours": 10,
       "warning_hours_before_shed": null,
-      "max_uncovered_mw": 1272.0
+      "max_uncovered_mw": 2323.0
     },
     {
       "ba": "SCEG",
+      "flagged_red": true,
+      "red_hours": 5,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 224.0
+    }
+  ],
+  "uri_gridline": [
+    {
+      "ba": "ERCO",
+      "flagged_red": true,
+      "red_hours": 18,
+      "warning_hours_before_shed": 14.4,
+      "max_uncovered_mw": 6018.0
+    },
+    {
+      "ba": "SWPP",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "MISO",
       "flagged_red": false,
       "red_hours": 0,
       "warning_hours_before_shed": null,
       "max_uncovered_mw": 0.0
     }
   ],
-  "elliott_gridline_no_cold_derate": [
+  "elliott_expected_demand_only": [
     {
       "ba": "TVA",
       "flagged_red": false,
@@ -86,6 +110,29 @@
     },
     {
       "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    }
+  ],
+  "uri_expected_demand_only": [
+    {
+      "ba": "ERCO",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "SWPP",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0
+    },
+    {
+      "ba": "MISO",
       "flagged_red": false,
       "red_hours": 0,
       "warning_hours_before_shed": null,
@@ -96,40 +143,130 @@
     {
       "ba": "TVA",
       "flagged_red": true,
-      "red_hours": 41,
-      "warning_hours_before_shed": 0.5,
-      "max_uncovered_mw": 11241.0
+      "red_hours": 3,
+      "warning_hours_before_shed": -23.5,
+      "max_uncovered_mw": 919.0
     },
     {
       "ba": "DUK",
-      "flagged_red": true,
-      "red_hours": 13,
-      "warning_hours_before_shed": -4.5,
-      "max_uncovered_mw": 3669.0
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
     },
     {
       "ba": "CPLE",
-      "flagged_red": true,
-      "red_hours": 14,
-      "warning_hours_before_shed": -4.5,
-      "max_uncovered_mw": 2240.0
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
     },
     {
       "ba": "LGEE",
-      "flagged_red": true,
-      "red_hours": 40,
+      "flagged_red": false,
+      "red_hours": 0,
       "warning_hours_before_shed": null,
-      "max_uncovered_mw": 2104.0
+      "max_uncovered_mw": 0.0
     },
     {
       "ba": "SC",
       "flagged_red": true,
-      "red_hours": 13,
+      "red_hours": 7,
       "warning_hours_before_shed": null,
-      "max_uncovered_mw": 2256.0
+      "max_uncovered_mw": 1956.0
     },
     {
       "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "uri_operator_forecast": [
+    {
+      "ba": "ERCO",
+      "flagged_red": true,
+      "red_hours": 27,
+      "warning_hours_before_shed": -8.6,
+      "max_uncovered_mw": 11293.0
+    },
+    {
+      "ba": "SWPP",
+      "flagged_red": true,
+      "red_hours": 6,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 1723.0
+    },
+    {
+      "ba": "MISO",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "elliott_v1_original": [
+    {
+      "ba": "TVA",
+      "flagged_red": true,
+      "red_hours": 24,
+      "warning_hours_before_shed": 23.5,
+      "max_uncovered_mw": 10056.0
+    },
+    {
+      "ba": "DUK",
+      "flagged_red": true,
+      "red_hours": 10,
+      "warning_hours_before_shed": 18.5,
+      "max_uncovered_mw": 2606.0
+    },
+    {
+      "ba": "CPLE",
+      "flagged_red": true,
+      "red_hours": 7,
+      "warning_hours_before_shed": 18.5,
+      "max_uncovered_mw": 509.0
+    },
+    {
+      "ba": "LGEE",
+      "flagged_red": true,
+      "red_hours": 23,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 2363.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": true,
+      "red_hours": 7,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 1135.0
+    },
+    {
+      "ba": "SCEG",
+      "flagged_red": false,
+      "red_hours": 0,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 0.0
+    }
+  ],
+  "uri_v1_original": [
+    {
+      "ba": "ERCO",
+      "flagged_red": true,
+      "red_hours": 32,
+      "warning_hours_before_shed": 14.4,
+      "max_uncovered_mw": 7335.0
+    },
+    {
+      "ba": "SWPP",
+      "flagged_red": true,
+      "red_hours": 40,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 10213.0
+    },
+    {
+      "ba": "MISO",
       "flagged_red": false,
       "red_hours": 0,
       "warning_hours_before_shed": null,
@@ -140,16 +277,16 @@
     {
       "ba": "TVA",
       "flagged_red": true,
-      "red_hours": 16,
+      "red_hours": 18,
       "warning_hours_before_shed": 23.5,
-      "max_uncovered_mw": 7542.0
+      "max_uncovered_mw": 4059.0
     },
     {
       "ba": "DUK",
-      "flagged_red": false,
-      "red_hours": 0,
-      "warning_hours_before_shed": null,
-      "max_uncovered_mw": 0.0
+      "flagged_red": true,
+      "red_hours": 1,
+      "warning_hours_before_shed": 18.5,
+      "max_uncovered_mw": 276.0
     },
     {
       "ba": "CPLE",
@@ -160,17 +297,17 @@
     },
     {
       "ba": "LGEE",
-      "flagged_red": true,
-      "red_hours": 16,
-      "warning_hours_before_shed": null,
-      "max_uncovered_mw": 1772.0
-    },
-    {
-      "ba": "SC",
       "flagged_red": false,
       "red_hours": 0,
       "warning_hours_before_shed": null,
       "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": true,
+      "red_hours": 6,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 1967.0
     },
     {
       "ba": "SCEG",
@@ -184,9 +321,9 @@
     {
       "ba": "TVA",
       "flagged_red": true,
-      "red_hours": 14,
+      "red_hours": 8,
       "warning_hours_before_shed": 23.5,
-      "max_uncovered_mw": 6336.0
+      "max_uncovered_mw": 3227.0
     },
     {
       "ba": "DUK",
@@ -204,17 +341,17 @@
     },
     {
       "ba": "LGEE",
-      "flagged_red": true,
-      "red_hours": 14,
-      "warning_hours_before_shed": null,
-      "max_uncovered_mw": 1385.0
-    },
-    {
-      "ba": "SC",
       "flagged_red": false,
       "red_hours": 0,
       "warning_hours_before_shed": null,
       "max_uncovered_mw": 0.0
+    },
+    {
+      "ba": "SC",
+      "flagged_red": true,
+      "red_hours": 5,
+      "warning_hours_before_shed": null,
+      "max_uncovered_mw": 708.0
     },
     {
       "ba": "SCEG",
@@ -224,42 +361,84 @@
       "max_uncovered_mw": 0.0
     }
   ],
-  "year_2022_red_alerts_outside_elliott": {
+  "red_2022_outside_elliott": {
     "ba_days": 19080,
-    "red_ba_days": 311,
-    "red_rate_pct": 1.63,
+    "red_ba_days": 428,
+    "red_rate_pct": 2.24,
     "red_by_ba": {
-      "ERCO": 50,
-      "TIDC": 46,
-      "IPCO": 43,
-      "EPE": 30,
-      "ISNE": 18,
-      "NEVP": 13,
-      "TVA": 13,
-      "PSCO": 12,
-      "AZPS": 11,
-      "CISO": 10,
-      "LGEE": 8,
-      "SWPP": 8,
-      "PGE": 7,
-      "TAL": 7,
-      "MISO": 7,
-      "NYIS": 4,
-      "AECI": 3,
-      "SC": 3,
-      "PJM": 3,
-      "PSEI": 3,
-      "PACW": 2,
-      "WAUW": 2,
-      "DUK": 2,
-      "CPLE": 2,
-      "HST": 1,
+      "IPCO": 60,
+      "ERCO": 60,
+      "TIDC": 60,
+      "EPE": 31,
+      "SWPP": 22,
+      "TVA": 18,
+      "ISNE": 14,
+      "AZPS": 14,
+      "MISO": 14,
+      "NEVP": 14,
+      "AECI": 13,
+      "LGEE": 12,
+      "CISO": 11,
+      "PGE": 8,
+      "CPLE": 7,
+      "NYIS": 7,
+      "BANC": 6,
+      "SC": 6,
+      "SOCO": 5,
+      "PSCO": 5,
+      "TEPC": 5,
+      "HST": 5,
+      "PACW": 5,
+      "PJM": 5,
+      "PSEI": 5,
+      "DUK": 4,
+      "FPC": 4,
+      "TAL": 3,
+      "JEA": 2,
       "AVA": 1,
-      "SCL": 1,
-      "TEPC": 1
+      "FMPP": 1,
+      "PACE": 1
+    }
+  },
+  "red_mar_dec_2021": {
+    "ba_days": 16212,
+    "red_ba_days": 339,
+    "red_rate_pct": 2.09,
+    "red_by_ba": {
+      "IPCO": 70,
+      "TIDC": 44,
+      "EPE": 33,
+      "NEVP": 26,
+      "HST": 16,
+      "ISNE": 13,
+      "TEPC": 13,
+      "PGE": 12,
+      "CISO": 11,
+      "PACW": 11,
+      "SWPP": 10,
+      "MISO": 8,
+      "JEA": 8,
+      "AZPS": 7,
+      "PSEI": 7,
+      "GVL": 7,
+      "ERCO": 6,
+      "AVA": 6,
+      "PSCO": 5,
+      "TVA": 5,
+      "IID": 4,
+      "NYIS": 4,
+      "PACE": 2,
+      "LGEE": 2,
+      "FPC": 2,
+      "BANC": 2,
+      "PJM": 2,
+      "CPLW": 1,
+      "AECI": 1,
+      "WAUW": 1
     }
   },
   "california_red_days_2022": [
+    "2022-08-16",
     "2022-08-31",
     "2022-09-01",
     "2022-09-02",
@@ -275,78 +454,152 @@
     {
       "percentile": 0.8,
       "elliott_flagged": 6,
-      "red_rate_pct": 17.0
+      "red_rate_pct": 17.48
     },
     {
       "percentile": 0.9,
       "elliott_flagged": 6,
-      "red_rate_pct": 8.98
+      "red_rate_pct": 9.95
     },
     {
       "percentile": 0.95,
-      "elliott_flagged": 5,
-      "red_rate_pct": 4.97
+      "elliott_flagged": 6,
+      "red_rate_pct": 5.78
     },
     {
       "percentile": 0.99,
-      "elliott_flagged": 5,
-      "red_rate_pct": 1.63
+      "elliott_flagged": 6,
+      "red_rate_pct": 2.24
     },
     {
       "percentile": 1.0,
-      "elliott_flagged": 2,
-      "red_rate_pct": 0.77
+      "elliott_flagged": 3,
+      "red_rate_pct": 1.16
     }
   ],
-  "supply_estimate_vs_actual_dec23_24": {
+  "planned_vs_actual_dec23_24": {
     "TVA": {
-      "estimate_mw": 22107,
-      "actual_max_mw": 28039,
-      "actual_over_estimate": 1.27
+      "supply_estimate": 27633,
+      "actual_generation": 28039,
+      "planned_demand": 35480,
+      "actual_demand": 33225,
+      "estimated_shortfall": 6907,
+      "actual_load_shed": 3000
     },
     "DUK": {
-      "estimate_mw": 17563,
-      "actual_max_mw": 21516,
-      "actual_over_estimate": 1.23
+      "supply_estimate": 20311,
+      "actual_generation": 21516,
+      "planned_demand": 21338,
+      "actual_demand": 20879,
+      "estimated_shortfall": 1385,
+      "actual_load_shed": "1,900 with CPLE"
     },
     "CPLE": {
-      "estimate_mw": 11513,
-      "actual_max_mw": 11627,
-      "actual_over_estimate": 1.01
+      "supply_estimate": 12162,
+      "actual_generation": 11627,
+      "planned_demand": 12671,
+      "actual_demand": 12808,
+      "estimated_shortfall": 1740,
+      "actual_load_shed": null
     },
     "LGEE": {
-      "estimate_mw": 4836,
-      "actual_max_mw": 6955,
-      "actual_over_estimate": 1.44
+      "supply_estimate": 6778,
+      "actual_generation": 6955,
+      "planned_demand": 7718,
+      "actual_demand": 7544,
+      "estimated_shortfall": 665,
+      "actual_load_shed": 300
     },
     "SC": {
-      "estimate_mw": 3417,
-      "actual_max_mw": 3986,
-      "actual_over_estimate": 1.17
+      "supply_estimate": 3486,
+      "actual_generation": 3986,
+      "planned_demand": 5555,
+      "actual_demand": 5342,
+      "estimated_shortfall": 2322,
+      "actual_load_shed": 86
     },
     "SCEG": {
-      "estimate_mw": 4855,
-      "actual_max_mw": 4817,
-      "actual_over_estimate": 0.99
+      "supply_estimate": 5044,
+      "actual_generation": 4817,
+      "planned_demand": 4845,
+      "actual_demand": 4756,
+      "estimated_shortfall": 224,
+      "actual_load_shed": 94
     },
     "SOCO": {
-      "estimate_mw": 45938,
-      "actual_max_mw": 44126,
-      "actual_over_estimate": 0.96
+      "supply_estimate": 49054,
+      "actual_generation": 44126,
+      "planned_demand": 47545,
+      "actual_demand": 45131,
+      "estimated_shortfall": 610,
+      "actual_load_shed": null
     },
     "PJM": {
-      "estimate_mw": 118107,
-      "actual_max_mw": 136841,
-      "actual_over_estimate": 1.16
+      "supply_estimate": 146663,
+      "actual_generation": 136841,
+      "planned_demand": 140424,
+      "actual_demand": 135328,
+      "estimated_shortfall": 5949,
+      "actual_load_shed": null
     },
     "MISO": {
-      "estimate_mw": 91925,
-      "actual_max_mw": 109888,
-      "actual_over_estimate": 1.2
+      "supply_estimate": 114369,
+      "actual_generation": 109888,
+      "planned_demand": 92218,
+      "actual_demand": 101533,
+      "estimated_shortfall": 0,
+      "actual_load_shed": null
     }
   },
   "fragile_help": {
-    "red_hours_at_shedding_bas": 78,
-    "of_which_donor_blind_check_says_covered": 40
-  }
+    "red_hours_at_shedding_bas": 55,
+    "of_which_donor_blind_check_says_covered": 22
+  },
+  "cards": [
+    [
+      "6 / 6",
+      "Elliott regions warned"
+    ],
+    [
+      "23.5 h",
+      "TVA warning"
+    ],
+    [
+      "18.5 h",
+      "Duke warning"
+    ],
+    [
+      "2.2%",
+      "Ordinary days red, 2022"
+    ]
+  ],
+  "notes": [
+    {
+      "title": "Method",
+      "items": [
+        "Demand forecast from weather, 4 years of history.",
+        "Rare weather: plan for high-end demand.",
+        "Supply: 4th-highest output day, past year.",
+        "Neighbors count only if they keep a 10% margin."
+      ]
+    },
+    {
+      "title": "Findings",
+      "items": [
+        "Elliott demand beat temperature forecasts by 5\u201316%.",
+        "Supply held. TVA made 28,039 MW, estimate 27,633.",
+        "22 of 55 red hours look covered if donors' margins are ignored.",
+        "Operator forecasts post too late: TVA none, Duke none."
+      ]
+    },
+    {
+      "title": "Limits",
+      "items": [
+        "Uri: 1 of 3. Misses plant failures (SPP, MISO).",
+        "Rare-weather rule came from studying Elliott.",
+        "Shortfall overstated: TVA 6,907 MW vs 3,000 shed.",
+        "Forecast 3 \u00b0F too warm: loses CPLE, LGEE, SCEG."
+      ]
+    }
+  ]
 }
