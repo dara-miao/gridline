@@ -51,7 +51,7 @@ Red on **2.2%** of region-days in 2022 outside Elliott, and 2.1% in March–Dece
 
 All numbers: `python -m gridline.export` → `results/summary.json`.
 
-**Interactive replay:** `web/index.html` (serve `web/` over HTTP).
+**Interactive replay:** https://dara-miao.github.io/gridline/ (source in `web/`; deployed by `.github/workflows/pages.yml` on every push).
 
 ## What changed, and why
 
