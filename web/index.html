@@ -10,6 +10,7 @@
   --bg: #000000; --card: #0b0b0b; --fg: #ffffff; --muted: #8a8a8a; --line: #222222;
   --land: #121212; --border: #303030; --flow: rgba(255,255,255,.5);
   --ok: #2fbf71; --watch: #f0a020; --risk: #ff4d4f; --none: #4a4a4a;
+  --scrim: rgba(0,0,0,.72);
   --display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
   --body: "Inter", "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
@@ -17,11 +18,11 @@
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
   --bg: #ffffff; --card: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e8e8e8;
   --land: #f2f2f2; --border: #d0d0d0; --flow: rgba(0,0,0,.45);
-  --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; color-scheme: light; } }
+  --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; --scrim: rgba(0,0,0,.45); color-scheme: light; } }
 :root[data-theme="light"] {
   --bg: #ffffff; --card: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e8e8e8;
   --land: #f2f2f2; --border: #d0d0d0; --flow: rgba(0,0,0,.45);
-  --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; color-scheme: light; }
+  --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; --scrim: rgba(0,0,0,.45); color-scheme: light; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -119,6 +120,22 @@ details.how ul { margin: 10px 0 0; padding-left: 16px; display: grid; gap: 3px; 
 footer { font-size: .74rem; color: var(--muted); }
 footer a { color: inherit; }
 
+
+/* guided tour */
+.scrim { position: fixed; inset: 0; z-index: 40; }
+.spot { position: fixed; z-index: 41; border: 2px solid var(--fg); box-shadow: 0 0 0 9999px var(--scrim); pointer-events: none; transition: all .25s ease; }
+.spot.center { width: 0; height: 0; left: 50%; top: 40%; border: 0; }
+.bubble { position: fixed; z-index: 42; width: min(340px, calc(100vw - 32px)); background: var(--fg); color: var(--bg); padding: 16px; display: grid; gap: 10px; }
+.bubble h3 { font-size: 1.05rem; }
+.bubble p { font-size: .9rem; line-height: 1.45; }
+.bubble .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bubble .count { font-size: .74rem; font-weight: 600; letter-spacing: .08em; opacity: .6; }
+.bubble button { color: var(--bg); border-color: color-mix(in srgb, var(--bg) 35%, transparent); padding: 6px 11px; }
+.bubble button.solid { background: var(--bg); color: var(--fg); border-color: var(--bg); }
+.bubble button.skip { border: 0; padding-inline: 0; text-decoration: underline; }
+.bubble button:focus-visible { outline-color: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .spot { transition: none; } }
+
 @media (max-width: 1000px) { .console { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .context { grid-template-columns: 1fr; } .context .wx { grid-column: 1; } }
 </style>
@@ -126,7 +143,7 @@ footer a { color: inherit; }
 <div class="wrap">
   <div class="top">
     <h1>Gridline <span class="muted" style="font-weight:500">· Control room</span></h1>
-    <span class="muted small">Scenario: Winter Storm Elliott, Dec 2022 · real grid data · pick a moment</span>
+    <span class="muted small">Scenario: Winter Storm Elliott, Dec 2022 · real grid data <button id="tourBtn" style="margin-left:10px;padding:4px 10px">Tour</button></span>
   </div>
 
   <div class="card">
@@ -135,7 +152,7 @@ footer a { color: inherit; }
   </div>
 
   <div class="console">
-    <div class="card">
+    <div class="card" id="mapCard">
       <div class="maphead"><div class="label" id="mapLabel">Grid</div><div class="label" id="mapTime"></div></div>
       <svg id="map" viewBox="0 0 900 540" role="img" aria-label="U.S. grid regions by status"></svg>
       <div class="legend">
@@ -159,6 +176,13 @@ footer a { color: inherit; }
       <li>Data: EIA-930 hourly grid data, NOAA temperatures. Tested on Elliott and Uri. Misses plant failures.</li>
     </ul>
   </details>
+  <div id="tour" hidden>
+    <div class="scrim"></div><div class="spot" id="spot"></div>
+    <div class="bubble" id="bubble" role="dialog" aria-modal="true" aria-labelledby="bTitle" aria-describedby="bText">
+      <span class="count" id="bCount"></span><h3 id="bTitle"></h3><p id="bText"></p>
+      <div class="row"><button class="skip" id="bSkip">Skip tour</button><span style="display:flex;gap:6px"><button id="bBack">Back</button><button class="solid" id="bNext">Next</button></span></div>
+    </div>
+  </div>
   <footer>EIA-930 · Meteostat (NOAA) · FERC–NERC · U.S. Census. Decisions stay on this page. <a href="https://github.com/dara-miao/gridline">Source</a></footer>
 </div>
 
@@ -232,6 +256,70 @@ footer a { color: inherit; }
     }).join("");
     document.querySelectorAll(".moment").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
     go(1);
+    initTour();
+  }
+
+
+  // ---- guided tour (first visit; replay with the Tour button)
+  const TOUR_KEY = "gridline-tour-v1";
+  let ti = 0;
+  const tvaWarn = () => warnings(now).find(x => x.ba === "TVA");
+  const TOUR = [
+    { title: "You run the grid", text: () => "You're an operator in a national grid control room. Winter Storm Elliott is coming. Today you'd only find out when the lights go out. Gridline warns you a day ahead." },
+    { el: "#moments", title: "The storm, moment by moment", text: () => "Real dates, real grid data. Click any moment to jump in time. We'll start on Warning day.", before: () => go(1) },
+    { el: "#context", title: "What's happening outside", text: () => "News and temperatures at this moment. The front is still in the Plains, but tomorrow morning Tennessee drops to single digits." },
+    { el: "#mapCard", title: "Every grid region", text: () => "Green is normal, amber is tight, red is a shortage. You're looking at tomorrow's forecast. Lines show where help would come from." },
+    { el: "#warnings", title: "Shortage warnings", text: () => { const w = tvaWarn(); return w ? `Biggest first. TVA could be ${n(w.peak)} MW short tomorrow at 7 AM. You have ${dur(deadline(w.j0) - ms(now))} to act.` : "Biggest shortages first, with time left to act."; } },
+    { el: "#detail .gap3", title: "Why, and how big", text: () => "Rare cold pushes demand past TVA's own supply. Need is what it must import, available is what neighbors can safely spare, gap is what's left." },
+    { el: "#detail .steps", title: "Your move", text: () => "Approve each import before its deadline, since power takes an hour to arrive. Declining needs a reason. Escalate whatever gap remains. Try it, then open Aftermath to see what really happened.", last: true },
+  ];
+  function place() {
+    const st = TOUR[ti], spot = document.getElementById("spot"), bub = document.getElementById("bubble");
+    const el = st.el && document.querySelector(st.el);
+    const vw = window.innerWidth, vh = window.innerHeight, bw = bub.offsetWidth, bh = bub.offsetHeight, m = 12;
+    if (!el) { spot.className = "spot center"; spot.removeAttribute("style"); bub.style.left = (vw - bw) / 2 + "px"; bub.style.top = Math.max(16, (vh - bh) / 2) + "px"; return; }
+    const r = el.getBoundingClientRect();
+    spot.className = "spot";
+    Object.assign(spot.style, { left: r.left - 6 + "px", top: r.top - 6 + "px", width: r.width + 12 + "px", height: r.height + 12 + "px" });
+    let left, top;
+    if (vw >= 900 && r.left - bw - m > 16) { left = r.left - bw - m; top = r.top; }           // left of target
+    else if (vw >= 900 && r.right + bw + m < vw - 16) { left = r.right + m; top = r.top; }    // right of target
+    else if (r.bottom + bh + m < vh - 16) { left = r.left; top = r.bottom + m; }              // below
+    else { left = r.left; top = r.top - bh - m; }                                             // above
+    bub.style.left = Math.min(Math.max(16, left), vw - bw - 16) + "px";
+    bub.style.top = Math.min(Math.max(16, top), vh - bh - 16) + "px";
+  }
+  function showStep(i) {
+    ti = Math.max(0, Math.min(TOUR.length - 1, i));
+    const st = TOUR[ti];
+    if (st.before) st.before();
+    document.getElementById("bCount").textContent = `${ti + 1} / ${TOUR.length}`;
+    document.getElementById("bTitle").textContent = st.title;
+    document.getElementById("bText").textContent = st.text();
+    document.getElementById("bBack").hidden = ti === 0;
+    document.getElementById("bNext").textContent = st.last ? "Start" : ti === 0 ? "Show me" : "Next";
+    const el = st.el && document.querySelector(st.el);
+    if (el) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight)
+      el.scrollIntoView({ block: r.height > window.innerHeight * .6 ? "start" : "center", behavior: "auto" }); }
+    requestAnimationFrame(place);
+    document.getElementById("bNext").focus({ preventScroll: true });
+  }
+  function startTour() { go(1); document.getElementById("tour").hidden = false; showStep(0); }
+  function endTour() {
+    document.getElementById("tour").hidden = true;
+    try { localStorage.setItem(TOUR_KEY, "done"); } catch (e) {}
+    const steps = document.querySelector("#detail .steps"); if (steps) steps.scrollIntoView({ block: "nearest" });
+  }
+  function initTour() {
+    document.getElementById("tourBtn").addEventListener("click", startTour);
+    document.getElementById("bNext").addEventListener("click", () => TOUR[ti].last ? endTour() : showStep(ti + 1));
+    document.getElementById("bBack").addEventListener("click", () => showStep(ti - 1));
+    document.getElementById("bSkip").addEventListener("click", endTour);
+    document.addEventListener("keydown", e => { if (document.getElementById("tour").hidden) return;
+      if (e.key === "Escape") endTour(); if (e.key === "ArrowRight") document.getElementById("bNext").click(); if (e.key === "ArrowLeft" && ti > 0) showStep(ti - 1); });
+    ["resize", "scroll"].forEach(ev => window.addEventListener(ev, () => { if (!document.getElementById("tour").hidden) place(); }, { passive: true }));
+    let seen = false; try { seen = localStorage.getItem(TOUR_KEY) === "done"; } catch (e) {}
+    if (!seen) startTour();
   }
 
   function go(i) {
