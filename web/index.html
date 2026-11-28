@@ -5,449 +5,369 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap">
 <style>
-/* Layout: monochrome control room. Story bar, then map (now / look-ahead) beside alert queue + plan, then timeline. Color only for status. */
+/* Layout: scenario bar (real world) on top; grid map left; warnings + actions right. Monochrome; color only for status. */
 :root {
-  --bg: #000000; --surface: #0a0a0a; --fg: #ffffff; --muted: #8c8c8c; --line: #262626;
-  --land: #111111; --border: #333333; --flow: rgba(255,255,255,.5);
-  --ok: #2fbf71; --watch: #f0a020; --risk: #ff4d4f; --none: #4d4d4d;
+  --bg: #000000; --card: #0b0b0b; --fg: #ffffff; --muted: #8a8a8a; --line: #222222;
+  --land: #121212; --border: #303030; --flow: rgba(255,255,255,.5);
+  --ok: #2fbf71; --watch: #f0a020; --risk: #ff4d4f; --none: #4a4a4a;
   --display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
   --body: "Inter", "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
-  --bg: #ffffff; --surface: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e6e6e6;
-  --land: #f3f3f3; --border: #d4d4d4; --flow: rgba(0,0,0,.45);
+  --bg: #ffffff; --card: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e8e8e8;
+  --land: #f2f2f2; --border: #d0d0d0; --flow: rgba(0,0,0,.45);
   --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; color-scheme: light; } }
 :root[data-theme="light"] {
-  --bg: #ffffff; --surface: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e6e6e6;
-  --land: #f3f3f3; --border: #d4d4d4; --flow: rgba(0,0,0,.45);
+  --bg: #ffffff; --card: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e8e8e8;
+  --land: #f2f2f2; --border: #d0d0d0; --flow: rgba(0,0,0,.45);
   --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; color-scheme: light; }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--body); font-feature-settings: "tnum"; }
-.wrap { max-width: 1280px; margin: 0 auto; padding-block: 24px 56px;
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 20px; }
+  display: grid; gap: 16px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; }
-h2 { font-size: 1.15rem; }
 p { margin: 0; }
-.label { font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.muted { color: var(--muted); font-size: .82rem; }
-header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
-header .t { display: grid; gap: 6px; }
-
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--fg); }
-.stat { padding: 12px 16px 0 0; display: grid; gap: 2px; min-width: 0; }
-.stat b { font: 600 1.9rem/1 var(--display); letter-spacing: -.02em; }
-.stat span { color: var(--muted); font-size: .82rem; }
-
-/* story bar */
-.story { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--fg); }
-.story .step { font: 600 .75rem var(--body); letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
-.story .text { flex: 1 1 320px; font: 500 1.02rem/1.4 var(--display); min-width: 0; }
-.story .nav { display: flex; gap: 6px; }
+.label { font-size: .68rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: .8rem; }
 button { font: 500 .82rem var(--body); border: 1px solid var(--border); background: transparent; color: var(--fg);
-  padding: 6px 11px; cursor: pointer; border-radius: 0; }
+  padding: 7px 12px; cursor: pointer; border-radius: 0; }
 button:hover:not(:disabled) { border-color: var(--fg); }
-button:disabled { opacity: .4; cursor: default; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.hl { outline: 2px solid var(--fg); outline-offset: 3px; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+button.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.card { background: var(--card); border: 1px solid var(--line); min-width: 0; }
 
-.console { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-.panel { background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-.map-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: end; padding: 14px 16px 0; }
-.clock { font: 600 1.35rem/1.1 var(--display); letter-spacing: -.01em; }
-.ahead { font: 600 1.35rem/1.1 var(--display); color: var(--watch); }
-.map-head .back { margin-left: auto; }
+/* status badges, used everywhere */
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.s-normal { color: var(--ok); } .s-tight { color: var(--watch); } .s-short { color: var(--risk); } .s-supplier { color: var(--muted); }
+.s-blackout { color: var(--risk); } .s-blackout::before { background: transparent; border: 1.5px dashed currentColor; width: 7px; height: 7px; }
+
+/* scenario bar */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.top h1 { font-size: 1.05rem; }
+.moments { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 0; overflow-x: auto; border-top: 1px solid var(--line); }
+.moment { text-align: left; border: 0; border-top: 2px solid transparent; padding: 10px 12px 10px 0; display: grid; gap: 2px; margin-top: -1px; }
+.moment .mt { font-size: .74rem; color: var(--muted); }
+.moment .mn { font-weight: 600; font-size: .86rem; }
+.moment.on { border-top-color: var(--fg); }
+.moment.blk .mn { color: var(--risk); }
+.context { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; padding: 18px 20px; align-items: center; }
+.context .clock { font: 600 1.6rem/1.1 var(--display); letter-spacing: -.02em; white-space: nowrap; }
+.context .news { font: 500 1.05rem/1.4 var(--display); }
+.context .wx { grid-column: 2; color: var(--muted); font-size: .86rem; }
+
+/* console */
+.console { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.maphead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 14px 16px 0; }
 #map { display: block; width: 100%; height: auto; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 16px 10px; font-size: .78rem; color: var(--muted); }
-.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-.controls { display: flex; gap: 10px; align-items: center; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
-.controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--fg); }
-
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 16px 14px; }
 .state { fill: var(--land); stroke: var(--border); stroke-width: .6; }
-.flow { stroke: var(--flow); fill: none; stroke-opacity: .45; }
-.flow.focus { stroke-opacity: 1; }
+.flow { stroke: var(--flow); fill: none; }
 .node { stroke: var(--bg); stroke-width: 1.2; cursor: pointer; }
 .node.sel { stroke: var(--fg); stroke-width: 2.2; }
 .lbl { font: 500 10px var(--body); fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
-.shed { fill: none; stroke: var(--risk); stroke-width: 1.6; stroke-dasharray: 3 2; }
-.dark-tag { font: 600 12px var(--body); fill: var(--risk); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.ring { fill: none; stroke: var(--risk); stroke-width: 1.6; stroke-dasharray: 3 2; }
 
-/* side: queue + plan */
 .side { display: grid; gap: 16px; }
-.queue, .plan { padding: 14px 16px; display: grid; gap: 10px; }
-.qhead { display: flex; justify-content: space-between; align-items: baseline; }
-.alerts { display: grid; gap: 0; }
-.alert { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; text-align: left;
-  background: none; border-left: 0; border-right: 0; border-bottom: 0; color: inherit; font: inherit; width: 100%; }
-.alert:hover, .alert.on { background: var(--land); }
-.alert .who { font-weight: 600; }
-.alert .when { color: var(--muted); font-size: .8rem; grid-column: 1; }
-.alert .mw { color: var(--risk); font-weight: 600; text-align: right; }
-.alert .act { font-size: .8rem; text-align: right; }
-.chip { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border: 1px solid currentColor; }
-.chip.green { color: var(--ok); } .chip.yellow { color: var(--watch); } .chip.red { color: var(--risk); } .chip.grey { color: var(--muted); }
-.why { font-size: .9rem; }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: .86rem; }
-.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; font-weight: 500; }
-.kv .total { border-top: 1px solid var(--line); padding-top: 5px; color: var(--fg); }
-.block { display: grid; gap: 6px; }
-.xfer { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-.xfer .by { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
-.xfer .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.xfer .acts button, .xfer select { font-size: .76rem; padding: 3px 8px; }
-select { font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 0; }
-.xfer.done { opacity: .55; }
-.nothelp { font-size: .82rem; color: var(--muted); }
-.escalate { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--line); }
-.escalate b { color: var(--risk); }
-.log { font-size: .78rem; color: var(--muted); max-height: 120px; overflow: auto; margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.pad { padding: 16px; display: grid; gap: 12px; }
+.warn { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; padding: 10px 0; border: 0; border-top: 1px solid var(--line); }
+.warn:hover, .warn.on { background: var(--land); }
+.warn .r { font-weight: 600; }
+.warn .w { color: var(--muted); font-size: .8rem; }
+.warn .g { text-align: right; font-weight: 600; color: var(--risk); }
+.warn .d { text-align: right; font-size: .8rem; }
+.empty { color: var(--muted); padding: 6px 0; }
 
-.timeline { padding: 16px; display: grid; gap: 12px; }
-.tl-scroll { overflow-x: auto; }
-.tl { display: grid; grid-template-columns: 140px minmax(560px, 1fr); gap: 8px 12px; align-items: center; min-width: 720px; }
-.tl .name { font-size: .84rem; font-weight: 500; } .tl .name small { display: block; color: var(--muted); font-weight: 400; font-size: .74rem; }
-.cells { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 18px; gap: 1px; }
-.cells .c0 { background: var(--land); } .cells .c1 { background: var(--watch); opacity: .6; } .cells .c2 { background: var(--risk); }
-.cells .mark, .cells .warn, .cells .cursor { position: absolute; top: -4px; bottom: -4px; width: 2px; }
-.cells .mark { background: var(--fg); } .cells .warn { background: var(--ok); } .cells .cursor { background: var(--muted); opacity: .7; }
-.axis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font-size: .72rem; color: var(--muted); }
-.key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; color: var(--muted); }
-.key i { display: inline-block; width: 10px; height: 8px; margin-right: 5px; }
+.head { display: grid; gap: 4px; }
+.head h2 { font-size: 1.25rem; }
+.gap3 { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.gap3 div { padding: 10px 0; display: grid; gap: 2px; }
+.gap3 b { font: 600 1.2rem/1 var(--display); }
+.gap3 .short b { color: var(--risk); }
+.steps { counter-reset: s; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.step { counter-increment: s; display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+.step::before { content: counter(s); font-weight: 600; color: var(--muted); }
+.step .what { font-weight: 500; }
+.step .when { grid-column: 2; font-size: .78rem; color: var(--muted); }
+.step .act { grid-row: 1 / span 2; grid-column: 3; display: flex; gap: 6px; align-items: center; }
+.step .act button { padding: 5px 9px; font-size: .78rem; }
+.step.done .what { color: var(--muted); }
+.step .res { font-size: .78rem; font-weight: 600; }
+.res.ok { color: var(--ok); } .res.no { color: var(--muted); }
+.reason { grid-column: 2 / -1; display: flex; gap: 6px; align-items: center; }
+select { font: inherit; font-size: .78rem; background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 0; padding: 4px; }
+.progress { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; }
+.bar { height: 4px; background: var(--land); } .bar span { display: block; height: 100%; background: var(--fg); }
+.log { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: .76rem; color: var(--muted); max-height: 96px; overflow: auto; }
 
-details.hood { border-top: 1px solid var(--line); padding-top: 14px; }
-details.hood summary { cursor: pointer; font: 600 1rem var(--display); list-style: none; }
-details.hood summary::before { content: "+ "; color: var(--muted); }
-details.hood[open] summary::before { content: "– "; }
-.hood-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 14px; }
-.hood-grid section { display: grid; gap: 6px; align-content: start; }
-.hood-grid ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; color: var(--muted); font-size: .86rem; }
+.out { display: grid; gap: 0; }
+.out .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .84rem; }
+.out .row span:first-child { grid-row: span 2; font-weight: 500; } .out .row span:nth-child(2) { color: var(--ok); text-align: right; } .out .row span:nth-child(3) { color: var(--risk); text-align: right; }
+.big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.big3 b { display: block; font: 600 1.5rem/1 var(--display); }
+
+details.how summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.how summary::before { content: "+ "; color: var(--muted); }
+details.how[open] summary::before { content: "– "; }
+details.how ul { margin: 10px 0 0; padding-left: 16px; display: grid; gap: 3px; color: var(--muted); max-width: 70ch; }
 footer { font-size: .74rem; color: var(--muted); }
 footer a { color: inherit; }
 
-@media (max-width: 1000px) {
-  .console { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
-  .hood-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+@media (max-width: 1000px) { .console { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .context { grid-template-columns: 1fr; } .context .wx { grid-column: 1; } }
 </style>
 
 <div class="wrap">
-  <header>
-    <div class="t">
-      <div class="label">Gridline · Control room</div>
-      <h1>See strain coming</h1>
-      <p class="muted">Replay: Winter Storm Elliott, Dec 21–25, 2022. Real grid data.</p>
-    </div>
-  </header>
+  <div class="top">
+    <h1>Gridline <span class="muted" style="font-weight:500">· Control room</span></h1>
+    <span class="muted small">Scenario: Winter Storm Elliott, Dec 2022 · real grid data · pick a moment</span>
+  </div>
 
-  <div class="stats" id="stats" aria-label="Results"></div>
-
-  <div class="story" id="story" aria-live="polite">
-    <span class="step" id="storyStep">STORY</span>
-    <span class="text" id="storyText">Loading…</span>
-    <span class="nav">
-      <button id="storyBack">Back</button>
-      <button class="primary" id="storyNext">Next</button>
-    </span>
+  <div class="card">
+    <div class="moments" id="moments" role="tablist" aria-label="Scenario moments"></div>
+    <div class="context" id="context" aria-live="polite"></div>
   </div>
 
   <div class="console">
-    <div class="panel" id="mapPanel">
-      <div class="map-head">
-        <div><div class="label">Now</div><div class="clock" id="clock">…</div></div>
-        <div id="aheadBox" hidden><div class="label">Looking ahead</div><div class="ahead" id="ahead"></div></div>
-        <button class="back" id="backNow" hidden>Back to now</button>
-      </div>
-      <svg id="map" viewBox="0 0 900 540" role="img" aria-label="U.S. grid regions by strain"></svg>
+    <div class="card">
+      <div class="maphead"><div class="label" id="mapLabel">Grid</div><div class="label" id="mapTime"></div></div>
+      <svg id="map" viewBox="0 0 900 540" role="img" aria-label="U.S. grid regions by status"></svg>
       <div class="legend">
-        <span><i style="background:var(--ok)"></i>Covered</span>
-        <span><i style="background:var(--watch)"></i>Needs neighbors</span>
-        <span><i style="background:var(--risk)"></i>Short</span>
-        <span><i style="background:var(--none)"></i>Supplier</span>
-        <span><i style="background:transparent;border:1.5px dashed var(--risk)"></i>Blackout</span>
-      </div>
-      <div class="controls">
-        <button id="play" aria-label="Play">Play</button>
-        <input type="range" id="slider" min="0" max="119" value="0" aria-label="Current time">
+        <span class="badge s-normal">Normal</span><span class="badge s-tight">Tight</span>
+        <span class="badge s-short">Shortage</span><span class="badge s-blackout">Blackout</span><span class="badge s-supplier">Supplier</span>
       </div>
     </div>
-
     <div class="side">
-      <div class="panel queue" id="queue"></div>
-      <div class="panel plan" id="plan" aria-live="polite"></div>
+      <div class="card pad" id="warnings"></div>
+      <div class="card pad" id="detail" aria-live="polite"></div>
     </div>
   </div>
 
-  <div class="panel timeline" id="timeline">
-    <h2>Warning vs. blackout</h2>
-    <div class="key">
-      <span><i style="background:var(--land);outline:1px solid var(--border)"></i>Covered</span>
-      <span><i style="background:var(--watch);opacity:.6"></i>Needs neighbors</span>
-      <span><i style="background:var(--risk)"></i>Short</span>
-      <span><i style="background:var(--ok)"></i>Alert published</span>
-      <span><i style="background:var(--fg)"></i>Blackout</span>
-    </div>
-    <div class="tl-scroll"><div class="tl" id="tl"></div></div>
-  </div>
-
-  <details class="hood" id="hood">
-    <summary>Under the hood</summary>
-    <div class="hood-grid">
-      <section><div class="label">Data</div><ul>
-        <li>EIA-930: demand, generation, flows. MW per region per hour.</li>
-        <li>NOAA station temperatures.</li>
-        <li>Outages: FERC–NERC reports.</li>
-      </ul></section>
-      <section><div class="label">Logic</div><ul>
-        <li>Forecast demand from weather, 4 years.</li>
-        <li>Rare cold: plan for high-end demand.</li>
-        <li>Need = demand +10% − own supply.</li>
-        <li>One linear program splits spare power. Donors keep 10%. No double counting.</li>
-        <li>Transfers need 1 h to arrive.</li>
-      </ul></section>
-      <section><div class="label">Cost and limits</div><ul>
-        <li>Runs once a day. Seconds of compute.</li>
-        <li>v1 was right for the wrong reason. Diagnosed, fixed.</li>
-        <li>Misses plant failures (Uri: 1 of 3).</li>
-        <li>Shortfall overstated: TVA 6,907 vs 3,000 MW.</li>
-      </ul></section>
-    </div>
+  <details class="how">
+    <summary>How it works</summary>
+    <ul>
+      <li>Every day at noon, forecast tomorrow's demand per region from weather. In rare cold, plan for the high end.</li>
+      <li>Shortage: demand plus a 10% margin exceeds own supply plus reliable imports.</li>
+      <li>Imports come only from neighbors that keep their own 10% margin. One solver splits spare power so none is promised twice.</li>
+      <li>Power takes an hour to arrive, so each request has a deadline.</li>
+      <li>Data: EIA-930 hourly grid data, NOAA temperatures. Tested on Elliott and Uri. Misses plant failures.</li>
+    </ul>
   </details>
-
-  <footer>EIA-930 · Meteostat (NOAA) · FERC–NERC · U.S. Census boundaries. Decisions stay on this page. <a href="https://github.com/dara-miao/gridline">Source</a></footer>
+  <footer>EIA-930 · Meteostat (NOAA) · FERC–NERC · U.S. Census. Decisions stay on this page. <a href="https://github.com/dara-miao/gridline">Source</a></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 (function () {
-  const W = 900, H = 540, STATUS = ["green", "yellow", "red"];
+  const W = 900, H = 540, HOUR = 3600e3;
+  const ST = [{ k: "normal", t: "Normal" }, { k: "tight", t: "Tight" }, { k: "short", t: "Shortage" }];
   const COLOR = ["var(--ok)", "var(--watch)", "var(--risk)"];
-  const LABEL = { green: "Covered", yellow: "Needs neighbors", red: "Short", grey: "Supplier" };
-  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const NOT_L48 = new Set(["02", "15", "60", "66", "69", "72", "78"]);
-  const HOUR = 3600e3;
-  const svg = d3.select("#map");
-  let D, pos = {}, byId = {}, nowIdx = 0, viewIdx = 0, sel = "TVA", blind = false, timer = null, story = 0;
-  const decided = {};   // "BA|idx|src" -> {act, reason}
-  const escalated = {}; // "BA|idx" -> true
-  const log = [];
+  // Real-world moments (times ET). Sources: FERC-NERC Elliott report; NWS.
+  const MOMENTS = [
+    { t: "2022-12-21T17:00:00", focus: "TVA", name: "Storm forecast", news: "Forecasters warn of an arctic blast. Temperatures may drop 40°F in hours." },
+    { t: "2022-12-22T17:00:00", focus: "TVA", name: "Warning day", news: "Arctic front crossing the Plains. The Southeast is still mild. Tomorrow's outlook is out." },
+    { t: "2022-12-23T12:00:00", focus: "TVA", name: "Morning of", news: "Single digits across Tennessee. Demand is surging and some plants are tripping in the cold." },
+    { t: "2022-12-23T17:00:00", focus: "TVA", name: "TVA blackout", label: "11:31 AM", news: "TVA starts rolling blackouts, a first in its 89-year history. Kentucky's LG&E and KU also cut power.", blk: true },
+    { t: "2022-12-24T12:00:00", focus: "DUK", name: "Duke blackout", label: "6:30 AM", news: "Duke Energy cuts power in the Carolinas, about 500,000 customers. Santee Cooper and Dominion SC briefly shed load.", blk: true },
+    { t: "2022-12-25T17:00:00", focus: "TVA", name: "Aftermath", news: "Temperatures recover and outages end. How did the warnings compare?", end: true },
+  ];
+  let D, pos = {}, byId = {}, now = 0, view = 0, sel = "TVA", mi = 1, openKey = null;
+  const decided = {}, escalated = {}, log = [];
 
-  // ---- time helpers (frames are UTC hour-ending)
   const ms = i => new Date(D.frames[i].t + "Z").getTime();
-  const etParts = m => { const d = new Date(m - 5 * HOUR); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours() }; };
+  const et = m => { const d = new Date(m - 5 * HOUR); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), w: d.getUTCDay() }; };
   const hr = h => h === 0 ? "12 AM" : h < 12 ? h + " AM" : h === 12 ? "12 PM" : (h - 12) + " PM";
-  const fmt = m => { const p = etParts(m); return `${MON[p.mo]} ${p.d}, ${hr(p.h)}`; };
-  const issueMs = i => { const p = etParts(ms(i)); return Date.UTC(p.y, p.mo, p.d) + 5 * HOUR - 12 * HOUR; };
-  const published = (i, now) => issueMs(i) <= ms(now);
-  const startMs = i => ms(i) - HOUR;           // hour beginning
-  const approveBy = i => startMs(i) - HOUR;    // transfers take 1 h to arrive
-  const dur = m => { const h = Math.round(m / HOUR); return h >= 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${h} h`; };
+  const fmt = m => { const p = et(m); return `${MON[p.mo]} ${p.d}, ${hr(p.h)}`; };
+  const rel = (m, nowM) => { const a = et(m), b = et(nowM); const dd = Math.round((Date.UTC(a.y, a.mo, a.d) - Date.UTC(b.y, b.mo, b.d)) / 864e5);
+    return (dd === 0 ? "Today" : dd === 1 ? "Tomorrow" : `${MON[a.mo]} ${a.d}`) + " " + hr(a.h); };
+  const dur = m => { const h = Math.round(m / HOUR); return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h`; };
   const n = v => Math.round(v).toLocaleString("en-US");
   const name = id => byId[id] ? byId[id].name : id;
-  const idxOf = t => D.frames.findIndex(f => f.t === t);
-  const shedNow = (ba, i) => { const ev = D.events[ba]; if (!ev || !ev.start_utc) return false;
-    const st = new Date(ev.start_utc.replace(" ", "T") + ":00Z").getTime(); return ms(i) > st && ms(i) - st < 9 * HOUR; };
+  const idx = t => D.frames.findIndex(f => f.t === t);
+  const issue = i => { const p = et(ms(i)); return Date.UTC(p.y, p.mo, p.d) + 5 * HOUR - 12 * HOUR; };   // noon ET the day before
+  const startOf = i => ms(i) - HOUR, deadline = i => startOf(i) - HOUR;
+  const dark = (ba, i) => { const e = D.events[ba]; if (!e) return false; const p = et(ms(i) - HOUR);
+    const day = `${p.y}-${String(p.mo + 1).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
+    if (!e.days.includes(day)) return false;
+    if (e.start_utc) { const s = new Date(e.start_utc.replace(" ", "T") + ":00Z").getTime(); return ms(i) > s && ms(i) - s < 9 * HOUR; }
+    return true; };  // start time not published: mark the reported day
 
-  // ---- alerts: red hours already published as of `now`, largest shortfall first
-  function alerts(now) {
+  function warnings(nw) {
     const out = [];
-    for (const ba of Object.keys(D.frames[now].s)) {
-      let j0 = -1, peak = 0, end = -1;
-      for (let j = now; j < D.frames.length && published(j, now); j++) {
-        const s = D.frames[j].s[ba]; const red = s && s[0] === 2;
+    for (const ba of Object.keys(D.frames[nw].s)) {
+      let j0 = -1, end = -1, peak = 0;
+      for (let j = nw; j < D.frames.length && issue(j) <= ms(nw); j++) {
+        const s = D.frames[j].s[ba], red = s && s[0] === 2;
         if (red && j0 < 0) j0 = j;
         if (j0 >= 0) { if (!red) break; end = j; peak = Math.max(peak, s[3] - s[4]); }
       }
-      if (j0 >= 0) out.push({ ba, j0, end, peak, act: approveBy(j0) - ms(now) });
+      if (j0 >= 0) out.push({ ba, j0, end, peak });
     }
-    return out.sort((a, b) => b.peak - a.peak || a.j0 - b.j0);
+    return out.sort((a, b) => b.peak - a.peak);
   }
 
   Promise.all([fetch("elliott.json").then(r => r.json()), fetch("states-10m.json").then(r => r.json())])
-    .then(([d, us]) => init(d, us))
-    .catch(() => { document.getElementById("storyText").textContent = "Data failed to load. Serve this folder over HTTP."; });
+    .then(([d, us]) => init(d, us)).catch(() => { document.getElementById("context").textContent = "Data failed to load. Serve this folder over HTTP."; });
 
   function init(d, us) {
     D = d; D.bas.forEach(b => byId[b.id] = b);
-    document.getElementById("stats").innerHTML = D.summary.cards.map(c => `<div class="stat"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
     const states = topojson.feature(us, us.objects.states);
     states.features = states.features.filter(f => !NOT_L48.has(String(f.id).padStart(2, "0")));
-    const proj = d3.geoConicEqualArea().parallels([29.5, 45.5]).rotate([96, 0]).fitExtent([[20, 40], [W - 20, H - 20]], states);
-    svg.append("g").selectAll("path").data(states.features).join("path").attr("class", "state").attr("d", d3.geoPath(proj));
+    const proj = d3.geoConicEqualArea().parallels([29.5, 45.5]).rotate([96, 0]).fitExtent([[20, 30], [W - 20, H - 20]], states);
+    d3.select("#map").append("g").selectAll("path").data(states.features).join("path").attr("class", "state").attr("d", d3.geoPath(proj));
     D.bas.forEach(b => pos[b.id] = proj([b.lon, b.lat]));
-    ["flows", "sheds", "nodes", "labels", "tags"].forEach(id => svg.append("g").attr("id", id));
-    const sl = document.getElementById("slider"); sl.max = D.frames.length - 1;
-    sl.addEventListener("input", e => { stopPlay(); endStory(); setNow(+e.target.value); });
-    document.getElementById("play").addEventListener("click", () => timer ? stopPlay() : startPlay());
-    document.getElementById("backNow").addEventListener("click", () => { viewIdx = nowIdx; render(); });
-    document.getElementById("storyNext").addEventListener("click", () => goStory(story + 1));
-    document.getElementById("storyBack").addEventListener("click", () => goStory(story - 1));
-    buildTimeline();
-    goStory(1);
+    ["flows", "rings", "nodes", "labels"].forEach(id => d3.select("#map").append("g").attr("id", id));
+    document.getElementById("moments").innerHTML = MOMENTS.map((m, i) => {
+      const p = et(ms(idx(m.t)));
+      return `<button class="moment${m.blk ? " blk" : ""}" role="tab" data-i="${i}"><span class="mt">${MON[p.mo]} ${p.d} · ${m.label || hr(p.h)}</span><span class="mn">${m.name}</span></button>`;
+    }).join("");
+    document.querySelectorAll(".moment").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+    go(1);
   }
 
-  function setNow(i) { nowIdx = i; viewIdx = i; render(); }
-  function startPlay() { endStory(); const b = document.getElementById("play"); b.textContent = "Pause";
-    if (nowIdx >= D.frames.length - 1) nowIdx = 0;
-    timer = setInterval(() => nowIdx >= D.frames.length - 1 ? stopPlay() : setNow(nowIdx + 1), 350); }
-  function stopPlay() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play"; }
-
-  // ---- story
-  const STEPS = [
-    null,
-    { text: "Today: no warning. Dec 23, 11:31 AM, TVA starts rolling blackouts.", now: "2022-12-23T17:00:00", blind: true, hl: ["mapPanel"] },
-    { text: "With Gridline: Dec 22, noon. Tomorrow's outlook flags TVA first.", now: "2022-12-22T17:00:00", hl: ["queue"] },
-    { text: "Strain starts tomorrow, 7 AM. Rare cold: demand may outrun supply.", now: "2022-12-22T17:00:00", open: "TVA", hl: ["planWhy"] },
-    { text: "Imports from MISO, PJM, Southern. Approve-by times: power takes an hour to arrive. Stretched neighbors don't count.", now: "2022-12-22T17:00:00", open: "TVA", hl: ["planXfers"] },
-    { text: "Operator decides. Approve, override with a reason, escalate the rest. All logged.", now: "2022-12-22T17:00:00", open: "TVA", hl: ["planXfers", "planEsc"] },
-    { text: "TVA warned 23.5 h before the blackout. All 6 regions that cut power were warned.", now: "2022-12-23T17:00:00", hl: ["timeline", "stats"] },
-  ];
-  function goStory(k) {
-    if (k >= STEPS.length) return endStory(true);
-    if (k < 1) k = 1;
-    story = k; const s = STEPS[k];
-    stopPlay(); blind = !!s.blind; sel = "TVA";
-    nowIdx = idxOf(s.now); viewIdx = nowIdx;
-    if (s.open) { const a = alerts(nowIdx).find(x => x.ba === s.open); if (a) viewIdx = a.j0; }
-    document.getElementById("storyStep").textContent = `${k} / ${STEPS.length - 1}`;
-    document.getElementById("storyText").textContent = s.text;
-    document.getElementById("storyBack").disabled = k === 1;
-    document.getElementById("storyNext").textContent = k === STEPS.length - 1 ? "Explore" : "Next";
+  function go(i) {
+    mi = i; now = idx(MOMENTS[i].t); view = now; openKey = null;
+    sel = MOMENTS[i].focus;
+    const w = warnings(now).find(x => x.ba === sel);
+    if (w && !MOMENTS[i].end) open(w);
     render();
-    document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
-    s.hl.forEach(id => { const e = document.getElementById(id); if (e) e.classList.add("hl"); });
-    const first = document.getElementById(s.hl[0]);
-    if (first && window.innerWidth < 1000) first.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
-  function endStory(explore) {
-    if (!story) return;
-    story = 0; blind = false;
-    document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
-    document.getElementById("storyStep").textContent = "EXPLORE";
-    document.getElementById("storyText").textContent = "Drag time. Click an alert or a region.";
-    document.getElementById("storyBack").disabled = false;
-    document.getElementById("storyBack").textContent = "Restart";
-    document.getElementById("storyBack").onclick = () => { document.getElementById("storyBack").onclick = null;
-      document.getElementById("storyBack").textContent = "Back"; goStory(1); };
-    document.getElementById("storyNext").hidden = true;
-    if (explore) render();
-  }
+  function open(w) { view = w.j0; openKey = `${w.ba}|${w.j0}`; }
 
-  // ---- render
   function render() {
-    document.getElementById("slider").value = nowIdx;
-    document.getElementById("clock").textContent = fmt(ms(nowIdx));
-    const ahead = viewIdx !== nowIdx;
-    document.getElementById("aheadBox").hidden = !ahead;
-    document.getElementById("backNow").hidden = !ahead;
-    if (ahead) document.getElementById("ahead").textContent = `${fmt(startMs(viewIdx))} (+${dur(startMs(viewIdx) - ms(nowIdx))})`;
-    drawMap(); drawQueue(); drawPlan();
-    document.querySelectorAll(".cells .cursor").forEach(c => c.style.left = (100 * nowIdx / D.frames.length) + "%");
+    document.querySelectorAll(".moment").forEach((b, i) => { b.classList.toggle("on", i === mi); b.setAttribute("aria-selected", i === mi); });
+    const m = MOMENTS[mi], p = et(ms(now)), t = D.frames[now].s[sel], tv = D.frames[view].s[sel];
+    let wx = "";
+    if (t && t[7] != null) {
+      wx = `${name(sel)}: ${Math.round(t[7])}°F now`;
+      if (view - now >= 3 && tv && tv[7] != null) wx += ` · ${Math.round(tv[7])}°F ${rel(startOf(view), ms(now)).toLowerCase()}`;
+    }
+    document.getElementById("context").innerHTML = `<div class="clock">${DOW[p.w]}, ${MON[p.mo]} ${p.d} · ${m.label || hr(p.h)}</div>
+      <div class="news">${m.news}</div>${wx ? `<div class="wx">${wx}</div>` : ""}`;
+    const fwd = view !== now;
+    document.getElementById("mapLabel").textContent = fwd ? "Grid · forecast" : "Grid · now";
+    document.getElementById("mapTime").textContent = fwd ? fmt(startOf(view)) : "";
+    drawMap(); drawWarnings(); drawDetail();
   }
 
   function drawMap() {
-    const f = D.frames[viewIdx];
+    const f = D.frames[view];
     const r = id => { const s = f.s[id]; return s ? 2.5 + Math.sqrt(s[1]) / 20 : 3; };
-    const fill = id => blind ? "var(--none)" : (f.s[id] ? COLOR[f.s[id][0]] : "var(--none)");
-    const flows = blind ? [] : f.x.filter(x => pos[x[0]] && pos[x[1]]);
-    d3.select("#flows").selectAll("path").data(flows, x => x[0] + ">" + x[1]).join("path")
-      .attr("class", x => "flow" + (x[1] === sel || x[0] === sel ? " focus" : ""))
-      .attr("stroke-width", x => Math.min(6, 0.6 + x[2] / 600))
+    d3.select("#flows").selectAll("path").data(f.x.filter(x => pos[x[0]] && pos[x[1]] && (x[1] === sel || x[0] === sel)), x => x[0] + x[1]).join("path")
+      .attr("class", "flow").attr("stroke-width", x => Math.min(6, 0.8 + x[2] / 500))
       .attr("d", x => { const [a, b] = [pos[x[0]], pos[x[1]]]; const mx = (a[0]+b[0])/2 + (b[1]-a[1])*.12, my = (a[1]+b[1])/2 - (b[0]-a[0])*.12; return `M${a[0]},${a[1]}Q${mx},${my} ${b[0]},${b[1]}`; });
-    const dark = Object.keys(D.events).filter(b => pos[b] && shedNow(b, viewIdx));
-    d3.select("#sheds").selectAll("circle").data(dark, b => b).join("circle")
-      .attr("class", "shed").attr("cx", b => pos[b][0]).attr("cy", b => pos[b][1]).attr("r", b => r(b) + 5);
-    d3.select("#tags").selectAll("text").data(blind ? dark : [], b => b).join("text")
-      .attr("class", "dark-tag").attr("x", b => pos[b][0] - 30).attr("y", b => pos[b][1] - r(b) - 10).text(b => `${b}: blackout`);
+    const blk = view === now ? Object.keys(D.events).filter(b => pos[b] && dark(b, now)) : [];  // only what has happened
+    d3.select("#rings").selectAll("circle").data(blk, b => b).join("circle").attr("class", "ring")
+      .attr("cx", b => pos[b][0]).attr("cy", b => pos[b][1]).attr("r", b => r(b) + 5);
     d3.select("#nodes").selectAll("circle").data(D.bas, b => b.id).join("circle")
-      .attr("class", b => "node" + (b.id === sel && !blind ? " sel" : ""))
-      .attr("cx", b => pos[b.id][0]).attr("cy", b => pos[b.id][1]).attr("r", b => r(b.id)).attr("fill", b => fill(b.id))
-      .on("click", (e, b) => { endStory(); sel = b.id; render(); })
+      .attr("class", b => "node" + (b.id === sel ? " sel" : ""))
+      .attr("cx", b => pos[b.id][0]).attr("cy", b => pos[b.id][1]).attr("r", b => r(b.id))
+      .attr("fill", b => f.s[b.id] ? COLOR[f.s[b.id][0]] : "var(--none)")
+      .on("click", (e, b) => { sel = b.id; const w = warnings(now).find(x => x.ba === b.id); if (w) open(w); else { view = now; openKey = null; } render(); })
       .selectAll("title").data(b => [b]).join("title").text(b => b.name);
-    const shown = D.bas.filter(b => b.id === sel || D.events[b.id] || (f.s[b.id] && f.s[b.id][1] > 12000));
-    d3.select("#labels").selectAll("text").data(blind ? [] : shown, b => b.id).join("text")
+    d3.select("#labels").selectAll("text").data(D.bas.filter(b => b.id === sel || blk.includes(b.id) || (f.s[b.id] && f.s[b.id][0] === 2)), b => b.id).join("text")
       .attr("class", "lbl").attr("x", b => pos[b.id][0] + r(b.id) + 3).attr("y", b => pos[b.id][1] + 3.5).text(b => b.id);
   }
 
-  function drawQueue() {
-    const el = document.getElementById("queue");
-    if (blind) { el.innerHTML = `<div class="qhead"><div class="label">Alerts</div></div><p class="muted">None. No look-ahead today.</p>`; return; }
-    const list = alerts(nowIdx);
-    el.innerHTML = `<div class="qhead"><div class="label">Alerts · largest first</div><span class="muted">${list.length}</span></div>` +
-      (list.length ? `<div class="alerts">${list.slice(0, 7).map(a => `
-        <button class="alert${a.ba === sel && viewIdx === a.j0 ? " on" : ""}" data-ba="${a.ba}" data-j="${a.j0}">
-          <span class="who">${a.ba} <span class="muted">${name(a.ba)}</span></span><span class="mw">${n(a.peak)} MW</span>
-          <span class="when">${a.j0 === nowIdx ? "Short now" : "Starts " + fmt(startMs(a.j0))} · ${dur((a.end - a.j0 + 1) * HOUR)}</span>
-          <span class="act">${a.act > 0 ? "Act in " + dur(a.act) : "Act now"}</span>
-        </button>`).join("")}</div>` : `<p class="muted">No strain ahead.</p>`);
-    el.querySelectorAll(".alert").forEach(b => b.addEventListener("click", () => { endStory(); sel = b.dataset.ba; viewIdx = +b.dataset.j; render(); }));
+  function drawWarnings() {
+    const el = document.getElementById("warnings");
+    if (MOMENTS[mi].end) { el.innerHTML = outcome(); return; }
+    const list = warnings(now);
+    el.innerHTML = `<div class="label">Shortage warnings · ${list.length}</div>` + (list.length ? list.slice(0, 5).map(w => `
+      <button class="warn${openKey === w.ba + "|" + w.j0 ? " on" : ""}" data-ba="${w.ba}" data-j="${w.j0}">
+        <span class="r">${name(w.ba)}</span><span class="g">${n(w.peak)} MW</span>
+        <span class="w">${w.j0 === now ? "Short now" : rel(startOf(w.j0), ms(now))} · ${dur((w.end - w.j0 + 1) * HOUR)}</span>
+        <span class="d">${deadline(w.j0) > ms(now) ? "Act within " + dur(deadline(w.j0) - ms(now)) : "Act now"}</span>
+      </button>`).join("") + (list.length > 5 ? `<div class="muted small">+${list.length - 5} smaller</div>` : "")
+      : `<div class="empty">No shortages ahead. Outlook covers through ${fmt(issue(now) + 36 * HOUR)}.</div>`);
+    el.querySelectorAll(".warn").forEach(b => b.addEventListener("click", () => { sel = b.dataset.ba; open({ ba: sel, j0: +b.dataset.j }); render(); }));
   }
 
-  function drawPlan() {
-    const el = document.getElementById("plan"), f = D.frames[viewIdx], s = f.s[sel], b = byId[sel];
-    let h = `<div class="block"><div class="label">${sel}</div><h2>${name(sel)}</h2></div>`;
-    if (blind) { el.innerHTML = h + `<p class="muted">No outlook. Operators react after the blackout.</p>`; return; }
-    if (!s) { el.innerHTML = h + `<div><span class="chip grey">Supplier</span></div><p class="muted">${b && b.kind === "external" ? "Outside U.S. Typical exports assumed." : "No customers. Supplies neighbors."}</p>`; return; }
-    const [code, dem, cap, need, cov, naive, rare, temp] = s, st = STATUS[code];
-    const key = `${sel}|${viewIdx}`;
-    const imports = f.x.filter(x => x[1] === sel).sort((a, b) => b[2] - a[2]);
-    const overridden = imports.filter(x => (decided[`${key}|${x[0]}`] || {}).act === "Overrode").reduce((t, x) => t + x[2], 0);
-    const short = Math.max(0, need - cov) + overridden;
-    const why = st === "green" ? "Own supply covers demand plus 10%."
-      : st === "yellow" ? `Needs ${n(need)} MW. Neighbors cover it.`
-      : `${rare ? "Rare cold for this region" + (temp != null ? ` (${Math.round(temp)}°F)` : "") + ": planning for high-end demand. " : ""}Short ${n(Math.max(0, need - cov))} MW after help.`;
-    h += `<div id="planWhy" class="block"><div><span class="chip ${st}">${LABEL[st]}</span>
-      <span class="muted" style="margin-left:8px">${fmt(startMs(viewIdx))}</span></div><p class="why">${why}</p>
-      <dl class="kv"><dt>Demand, planned</dt><dd>${n(dem)}</dd><dt>Needed +10%</dt><dd>${n(dem * 1.1)}</dd>
-      <dt>Own supply</dt><dd>${n(cap)}</dd><dt>Reliable imports</dt><dd>${n(cov)}</dd>
-      <dt class="total">Short, MW</dt><dd class="total">${n(Math.max(0, need - cov))}</dd></dl></div>`;
-    const stretched = (D.neighbors[sel] || []).filter(x => f.s[x] && f.s[x][0] > 0);
-    h += `<div id="planXfers" class="block"><div class="label">Proposed imports</div>` + (imports.length ? imports.map(x => {
-      const d = decided[`${key}|${x[0]}`];
-      return `<div class="xfer${d ? " done" : ""}"><div>${name(x[0])}</div><div>${n(x[2])} MW</div>
-        <div class="by">Approve by ${fmt(approveBy(viewIdx))}</div>
-        <div class="acts">${d ? `<span class="muted">${d.act}${d.reason ? ": " + d.reason : ""}</span>` :
-          `<button data-a="ok" data-src="${x[0]}" data-mw="${x[2]}">Approve</button><button data-a="ov" data-src="${x[0]}">Override</button>
-           <span class="ovr" data-src="${x[0]}" hidden><select aria-label="Override reason"><option>Line maintenance</option><option>Donor declined</option><option>Price</option><option>Other</option></select>
-           <button data-a="ovok" data-src="${x[0]}" data-mw="${x[2]}">Confirm</button></span>`}</div></div>`;
-    }).join("") : `<p class="muted">None needed.</p>`) +
-      (stretched.length ? `<p class="nothelp">Not counted, stretched: ${stretched.map(x => `${x} (${LABEL[STATUS[f.s[x][0]]].toLowerCase()})`).join(", ")}</p>` : "") + `</div>`;
-    if (short > 0) h += `<div id="planEsc" class="escalate"><span>Remaining <b>${n(short)} MW</b></span>${escalated[key]
-      ? `<span class="muted">Escalated</span>` : `<button data-a="esc" data-mw="${short}">Escalate</button>`}</div>`;
-    else h += `<div id="planEsc"></div>`;
-    h += `<div class="block"><div class="label">Log</div><ul class="log">${log.length ? log.map(l => `<li>${l}</li>`).join("") : "<li>No decisions</li>"}</ul></div>`;
+  function drawDetail() {
+    const el = document.getElementById("detail");
+    if (MOMENTS[mi].end) { el.innerHTML = yourDecisions(); return; }
+    const f = D.frames[view], s = f.s[sel];
+    if (!s) { el.innerHTML = `<div class="head"><span class="badge s-supplier">Supplier</span><h2>${name(sel)}</h2></div><p class="muted">Power plants only. Supplies neighbors.</p>`; return; }
+    const st = ST[s[0]], blk = dark(sel, now);
+    const head = `<div class="head"><span class="badge ${blk ? "s-blackout" : "s-" + st.k}">${blk ? "Blackout" : st.t}</span><h2>${name(sel)}</h2>
+      ${openKey ? `<span class="muted small">${view === now ? "Now" : rel(startOf(view), ms(now))}</span>` : ""}</div>`;
+    if (!openKey) {
+      el.innerHTML = head + `<p class="muted">${s[0] === 0 ? "Own supply covers demand plus a 10% margin." : s[0] === 1 ? "Relies on imports. Neighbors can cover it." : "Short now."}</p>`;
+      return;
+    }
+    const key = openKey, imports = f.x.filter(x => x[1] === sel).sort((a, b) => b[2] - a[2]);
+    const need = Math.max(0, s[3]);
+    const lost = imports.filter(x => (decided[key + "|" + x[0]] || {}).a === "no").reduce((t, x) => t + x[2], 0);
+    const short = Math.max(0, s[3] - s[4]) + lost;
+    const late = deadline(view) <= ms(now);
+    const total = imports.length + (short > 0 ? 1 : 0);
+    const done = imports.filter(x => decided[key + "|" + x[0]]).length + (escalated[key] ? 1 : 0);
+    const why = s[6] ? `Rare cold${s[7] != null ? ` (${Math.round(s[7])}°F)` : ""}. Demand may run past supply.` : "Demand may run past supply.";
+    let h = head + `<p>${why}</p>
+      <div class="gap3"><div><span class="label">Need</span><b>${n(need)}</b></div><div><span class="label">Available</span><b>${n(Math.max(0, s[4] - lost))}</b></div>
+      <div class="short"><span class="label">Gap</span><b>${n(short)}</b></div></div>
+      <div class="progress"><span class="label">Actions</span><span class="muted">${done} of ${total} done</span></div>
+      <div class="bar"><span style="width:${total ? 100 * done / total : 0}%"></span></div><ol class="steps">`;
+    h += imports.map(x => {
+      const d = decided[key + "|" + x[0]];
+      return `<li class="step${d ? " done" : ""}"><span class="what">Import ${n(x[2])} MW from ${name(x[0])}</span>
+        <span class="when">${late ? "Deadline passed: arrives 1 hour late" : "Approve by " + fmt(deadline(view))}</span>
+        <span class="act">${d ? `<span class="res ${d.a === "ok" ? "ok" : "no"}">${d.a === "ok" ? "Approved" : "Declined"}</span>`
+          : `<button class="solid" data-a="ok" data-src="${x[0]}" data-mw="${x[2]}">Approve</button><button data-a="no" data-src="${x[0]}">Decline</button>`}</span>
+        ${d ? "" : `<span class="reason" data-src="${x[0]}" hidden><select aria-label="Reason"><option>Line maintenance</option><option>Donor declined</option><option>Price</option></select><button data-a="noOk" data-src="${x[0]}" data-mw="${x[2]}">Confirm</button></span>`}</li>`;
+    }).join("");
+    if (short > 0) h += `<li class="step${escalated[key] ? " done" : ""}"><span class="what">Gap of ${n(short)} MW remains. Request emergency demand response.</span>
+      <span class="when">Escalate to the shift lead</span>
+      <span class="act">${escalated[key] ? `<span class="res ok">Escalated</span>` : `<button class="solid" data-a="esc" data-mw="${short}">Escalate</button>`}</span></li>`;
+    h += `</ol>`;
+    if (log.length) h += `<ul class="log">${log.map(l => `<li>${l}</li>`).join("")}</ul>`;
     el.innerHTML = h;
-    const stamp = () => `${fmt(ms(nowIdx))}`;
-    el.querySelectorAll("button[data-a]").forEach(btn => btn.addEventListener("click", () => {
-      const a = btn.dataset.a, src = btn.dataset.src;
-      if (a === "ov") { btn.closest(".acts").querySelector(`.ovr[data-src="${src}"]`).hidden = false; btn.disabled = true; return; }
-      if (a === "ok") { decided[`${key}|${src}`] = { act: "Approved" }; log.unshift(`${stamp()} · Approved ${n(+btn.dataset.mw)} MW ${src}→${sel}`); }
-      if (a === "ovok") { const reason = btn.parentElement.querySelector("select").value;
-        decided[`${key}|${src}`] = { act: "Overrode", reason }; log.unshift(`${stamp()} · Overrode ${src}→${sel}: ${reason}`); }
-      if (a === "esc") { escalated[key] = true; log.unshift(`${stamp()} · Escalated ${sel}: ${n(+btn.dataset.mw)} MW short at ${fmt(startMs(viewIdx))}`); }
-      const hl = [...document.querySelectorAll(".hl")].map(e => e.id);
-      drawPlan(); hl.forEach(id => { const e = document.getElementById(id); if (e) e.classList.add("hl"); });
+    el.querySelectorAll("button[data-a]").forEach(b => b.addEventListener("click", () => {
+      const a = b.dataset.a, src = b.dataset.src, stamp = fmt(ms(now));
+      if (src && decided[key + "|" + src]) return;
+      if (a === "no") { el.querySelector(`.reason[data-src="${src}"]`).hidden = false; b.disabled = true; return; }
+      if (a === "ok") { decided[key + "|" + src] = { a: "ok" }; log.unshift(`${stamp} · Approved ${n(+b.dataset.mw)} MW from ${src}`); }
+      if (a === "noOk") { const why = b.parentElement.querySelector("select").value; decided[key + "|" + src] = { a: "no" }; log.unshift(`${stamp} · Declined ${src}: ${why}`); }
+      if (a === "esc") { escalated[key] = true; log.unshift(`${stamp} · Escalated ${sel}: ${n(+b.dataset.mw)} MW gap`); }
+      drawDetail();
     }));
   }
 
-  function buildTimeline() {
-    const N = D.frames.length, t0 = ms(0) - HOUR;
-    const at = m => (100 * (m - t0) / (N * HOUR)).toFixed(2) + "%";
-    let h = `<div></div><div class="axis">${["Dec 21","Dec 22","Dec 23","Dec 24","Dec 25"].map(d => `<span>${d}</span>`).join("")}</div>`;
-    ["TVA", "DUK", "CPLE", "LGEE", "SC", "SCEG"].forEach(ba => {
-      const ev = D.events[ba]; let marks = "", warned = "No warning";
-      if (ev.start_utc) marks += `<span class="mark" style="left:${at(new Date(ev.start_utc.replace(" ", "T") + ":00Z").getTime())}"></span>`;
-      const first = D.frames.findIndex((f, i) => f.s[ba] && f.s[ba][0] === 2 && ev.days.includes((() => { const p = etParts(ms(i)); return `${p.y}-${String(p.mo+1).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`; })()));
-      if (first >= 0) { marks += `<span class="warn" style="left:${at(issueMs(first))}"></span>`; warned = "Alert " + fmt(issueMs(first)); }
-      h += `<div class="name">${name(ba)}<small>${warned}</small></div><div class="cells" title="${ev.note}">${D.frames.map(f => `<i class="c${f.s[ba] ? f.s[ba][0] : 0}"></i>`).join("")}${marks}<span class="cursor"></span></div>`;
-    });
-    document.getElementById("tl").innerHTML = h;
+  function outcome() {
+    const rows = ["TVA", "DUK", "CPLE", "LGEE", "SC", "SCEG"].map(ba => {
+      const e = D.events[ba];
+      const first = D.frames.findIndex((f, i) => f.s[ba] && f.s[ba][0] === 2 && (() => { const p = et(ms(i) - HOUR);
+        return e.days.includes(`${p.y}-${String(p.mo + 1).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`); })());
+      const warned = first >= 0 ? fmt(issue(first)) : "Missed";
+      const ahead = first >= 0 && e.start_utc ? ` · ${((new Date(e.start_utc.replace(" ", "T") + ":00Z").getTime() - issue(first)) / HOUR).toFixed(1).replace(/\.0$/, "")} h ahead` : "";
+      let out = `${MON[11]} ${+e.days[0].slice(8)}`;
+      if (e.start_utc) { const p = et(new Date(e.start_utc.replace(" ", "T") + ":00Z").getTime() + 0), mm = e.start_utc.slice(-2);
+        out = `${MON[p.mo]} ${p.d}, ${p.h % 12 || 12}:${mm} ${p.h < 12 ? "AM" : "PM"}`; }
+      return `<div class="row"><span>${name(ba)}</span><span>Warned ${warned}${ahead}</span><span>Out ${out}</span></div>`;
+    }).join("");
+    const c = D.summary.cards;
+    return `<div class="label">What happened</div>
+      <div class="big3"><div><b>${c[0][0]}</b><span class="muted small">regions that cut power were warned</span></div>
+      <div><b>${c[1][0]}</b><span class="muted small">TVA warning before blackout</span></div>
+      <div><b>${c[3][0]}</b><span class="muted small">of ordinary days had a warning</span></div></div>
+      <div class="out">${rows}</div>`;
+  }
+
+  function yourDecisions() {
+    const ap = Object.values(decided).filter(d => d.a === "ok").length, no = Object.values(decided).filter(d => d.a === "no").length;
+    return `<div class="label">Your decisions</div>` + (log.length
+      ? `<p>${ap} imports approved, ${no} declined, ${Object.keys(escalated).length} escalated.</p><ul class="log" style="max-height:none">${log.map(l => `<li>${l}</li>`).join("")}</ul>`
+      : `<p class="muted">None yet. Open <b>Warning day</b> and act on TVA.</p>`) +
+      `<p class="muted small">Limits: misses plant failures (Uri: 1 of 3). Shortfalls run high (TVA 6,907 vs 3,000 MW shed).</p>`;
   }
 })();
 </script>
