@@ -51,7 +51,7 @@ Red on **2.2%** of region-days in 2022 outside Elliott, and 2.1% in March–Dece
 
 All numbers: `python -m gridline.export` → `results/summary.json`.
 
-**Interactive replay:** https://dara-miao.github.io/gridline/ (source in `web/`; deployed by `.github/workflows/pages.yml` on every push).
+**Control-room demo:** https://dara-miao.github.io/gridline/. A 6-step guided story (no warning today, the alert the day before, the transfer plan with approve-by times, operator decisions, results), then free exploration. Source in `web/`, deployed by `.github/workflows/pages.yml` on every push.
 
 ## What changed, and why
 

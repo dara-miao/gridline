@@ -1,14 +1,14 @@
 <meta charset="utf-8">
-<title>Gridline Elliott Replay</title>
+<title>Gridline Control Room</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap">
 <style>
-/* Layout: monochrome operations console. Stats, map + region panel, timeline, notes. Color only for status. */
+/* Layout: monochrome control room. Story bar, then map (now / look-ahead) beside alert queue + plan, then timeline. Color only for status. */
 :root {
   --bg: #000000; --surface: #0a0a0a; --fg: #ffffff; --muted: #8c8c8c; --line: #262626;
-  --land: #111111; --border: #333333; --flow: rgba(255,255,255,.45);
+  --land: #111111; --border: #333333; --flow: rgba(255,255,255,.5);
   --ok: #2fbf71; --watch: #f0a020; --risk: #ff4d4f; --none: #4d4d4d;
   --display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
   --body: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -16,152 +16,210 @@
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
   --bg: #ffffff; --surface: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e6e6e6;
-  --land: #f3f3f3; --border: #d4d4d4; --flow: rgba(0,0,0,.4);
+  --land: #f3f3f3; --border: #d4d4d4; --flow: rgba(0,0,0,.45);
   --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; color-scheme: light; } }
 :root[data-theme="light"] {
   --bg: #ffffff; --surface: #ffffff; --fg: #000000; --muted: #6b6b6b; --line: #e6e6e6;
-  --land: #f3f3f3; --border: #d4d4d4; --flow: rgba(0,0,0,.4);
+  --land: #f3f3f3; --border: #d4d4d4; --flow: rgba(0,0,0,.45);
   --ok: #1f9d55; --watch: #c98100; --risk: #d9363e; --none: #bdbdbd; color-scheme: light; }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--body); font-feature-settings: "tnum"; }
-.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px;
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 24px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 24px; }
+  display: grid; gap: 20px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.05; }
-h2 { font-size: 1.2rem; }
-h3 { font-size: .8rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; }
+h2 { font-size: 1.15rem; }
 p { margin: 0; }
-.label { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.sub { color: var(--muted); }
-header { display: grid; gap: 8px; }
+.label { font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); font-size: .82rem; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
+header .t { display: grid; gap: 6px; }
 
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--fg); }
-.stat { padding: 14px 16px 0 0; display: grid; gap: 4px; align-content: start; min-width: 0; }
-.stat b { font: 600 2.1rem/1 var(--display); letter-spacing: -.02em; }
-.stat span { color: var(--muted); font-size: .85rem; }
+.stat { padding: 12px 16px 0 0; display: grid; gap: 2px; min-width: 0; }
+.stat b { font: 600 1.9rem/1 var(--display); letter-spacing: -.02em; }
+.stat span { color: var(--muted); font-size: .82rem; }
 
-.console { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
-.panel { background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-.map-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; padding: 14px 16px 0; }
-.clock { font: 600 1.4rem/1 var(--display); letter-spacing: -.01em; }
-#map { display: block; width: 100%; height: auto; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 16px 10px; font-size: .8rem; color: var(--muted); }
-.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
-.controls input[type=range] { flex: 1 1 200px; min-width: 0; accent-color: var(--fg); }
+/* story bar */
+.story { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--fg); }
+.story .step { font: 600 .75rem var(--body); letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+.story .text { flex: 1 1 320px; font: 500 1.02rem/1.4 var(--display); min-width: 0; }
+.story .nav { display: flex; gap: 6px; }
 button { font: 500 .82rem var(--body); border: 1px solid var(--border); background: transparent; color: var(--fg);
-  padding: 6px 10px; cursor: pointer; border-radius: 0; }
-button:hover { border-color: var(--fg); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); min-width: 64px; }
+  padding: 6px 11px; cursor: pointer; border-radius: 0; }
+button:hover:not(:disabled) { border-color: var(--fg); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.hl { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.console { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.map-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: end; padding: 14px 16px 0; }
+.clock { font: 600 1.35rem/1.1 var(--display); letter-spacing: -.01em; }
+.ahead { font: 600 1.35rem/1.1 var(--display); color: var(--watch); }
+.map-head .back { margin-left: auto; }
+#map { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 16px 10px; font-size: .78rem; color: var(--muted); }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.controls { display: flex; gap: 10px; align-items: center; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--fg); }
 
 .state { fill: var(--land); stroke: var(--border); stroke-width: .6; }
-.nation { fill: none; stroke: var(--muted); stroke-width: .8; }
-.flow { stroke: var(--flow); fill: none; stroke-opacity: .5; }
+.flow { stroke: var(--flow); fill: none; stroke-opacity: .45; }
 .flow.focus { stroke-opacity: 1; }
 .node { stroke: var(--bg); stroke-width: 1.2; cursor: pointer; }
 .node.sel { stroke: var(--fg); stroke-width: 2.2; }
 .lbl { font: 500 10px var(--body); fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
 .shed { fill: none; stroke: var(--risk); stroke-width: 1.6; stroke-dasharray: 3 2; }
+.dark-tag { font: 600 12px var(--body); fill: var(--risk); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 
-.region { padding: 16px; display: grid; gap: 14px; }
-.chip { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border: 1px solid currentColor; }
+/* side: queue + plan */
+.side { display: grid; gap: 16px; }
+.queue, .plan { padding: 14px 16px; display: grid; gap: 10px; }
+.qhead { display: flex; justify-content: space-between; align-items: baseline; }
+.alerts { display: grid; gap: 0; }
+.alert { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; text-align: left;
+  background: none; border-left: 0; border-right: 0; border-bottom: 0; color: inherit; font: inherit; width: 100%; }
+.alert:hover, .alert.on { background: var(--land); }
+.alert .who { font-weight: 600; }
+.alert .when { color: var(--muted); font-size: .8rem; grid-column: 1; }
+.alert .mw { color: var(--risk); font-weight: 600; text-align: right; }
+.alert .act { font-size: .8rem; text-align: right; }
+.chip { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border: 1px solid currentColor; }
 .chip.green { color: var(--ok); } .chip.yellow { color: var(--watch); } .chip.red { color: var(--risk); } .chip.grey { color: var(--muted); }
-.flag { font-size: .8rem; color: var(--risk); font-weight: 500; }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; margin: 0; font-size: .88rem; }
+.why { font-size: .9rem; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: .86rem; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; font-weight: 500; }
-.kv .total { border-top: 1px solid var(--line); padding-top: 6px; color: var(--fg); }
-.bar { position: relative; height: 14px; background: var(--land); }
-.bar span { position: absolute; top: 0; bottom: 0; }
-.bar .own { background: var(--muted); } .bar .help { background: var(--fg); }
-.bar .fragile { background: repeating-linear-gradient(45deg, var(--watch) 0 3px, transparent 3px 6px); }
-.bar .need { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--risk); }
-.barkey { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .74rem; color: var(--muted); }
-.barkey i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; }
-.xfers { display: grid; gap: 6px; }
-.xfer { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-.xfer .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
-.xfer .acts button { font-size: .75rem; padding: 3px 8px; }
-.xfer.done { opacity: .5; }
-.muted { color: var(--muted); font-size: .8rem; }
-.log { font-size: .78rem; color: var(--muted); max-height: 110px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.kv .total { border-top: 1px solid var(--line); padding-top: 5px; color: var(--fg); }
+.block { display: grid; gap: 6px; }
+.xfer { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.xfer .by { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
+.xfer .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.xfer .acts button, .xfer select { font-size: .76rem; padding: 3px 8px; }
+select { font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 0; }
+.xfer.done { opacity: .55; }
+.nothelp { font-size: .82rem; color: var(--muted); }
+.escalate { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--line); }
+.escalate b { color: var(--risk); }
+.log { font-size: .78rem; color: var(--muted); max-height: 120px; overflow: auto; margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 
 .timeline { padding: 16px; display: grid; gap: 12px; }
 .tl-scroll { overflow-x: auto; }
 .tl { display: grid; grid-template-columns: 140px minmax(560px, 1fr); gap: 8px 12px; align-items: center; min-width: 720px; }
-.tl .name { font-size: .85rem; font-weight: 500; } .tl .name small { display: block; color: var(--muted); font-weight: 400; font-size: .74rem; }
+.tl .name { font-size: .84rem; font-weight: 500; } .tl .name small { display: block; color: var(--muted); font-weight: 400; font-size: .74rem; }
 .cells { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 18px; gap: 1px; }
 .cells .c0 { background: var(--land); } .cells .c1 { background: var(--watch); opacity: .6; } .cells .c2 { background: var(--risk); }
 .cells .mark, .cells .warn, .cells .cursor { position: absolute; top: -4px; bottom: -4px; width: 2px; }
-.cells .mark { background: var(--fg); } .cells .warn { background: var(--ok); } .cells .cursor { background: var(--muted); opacity: .6; }
+.cells .mark { background: var(--fg); } .cells .warn { background: var(--ok); } .cells .cursor { background: var(--muted); opacity: .7; }
 .axis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font-size: .72rem; color: var(--muted); }
 .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; color: var(--muted); }
 .key i { display: inline-block; width: 10px; height: 8px; margin-right: 5px; }
 
-.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
-.notes section { display: grid; gap: 8px; align-content: start; }
-.notes ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; color: var(--muted); font-size: .88rem; }
-footer { font-size: .76rem; color: var(--muted); }
+details.hood { border-top: 1px solid var(--line); padding-top: 14px; }
+details.hood summary { cursor: pointer; font: 600 1rem var(--display); list-style: none; }
+details.hood summary::before { content: "+ "; color: var(--muted); }
+details.hood[open] summary::before { content: "– "; }
+.hood-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 14px; }
+.hood-grid section { display: grid; gap: 6px; align-content: start; }
+.hood-grid ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; color: var(--muted); font-size: .86rem; }
+footer { font-size: .74rem; color: var(--muted); }
+footer a { color: inherit; }
 
-@media (max-width: 960px) {
+@media (max-width: 1000px) {
   .console { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
-  .notes { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .hood-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 
 <div class="wrap">
   <header>
-    <div class="label">Gridline</div>
-    <h1>Winter Storm Elliott</h1>
-    <p class="sub">Day-ahead grid stress from public data. Replay, Dec 21–25, 2022.</p>
+    <div class="t">
+      <div class="label">Gridline · Control room</div>
+      <h1>See strain coming</h1>
+      <p class="muted">Replay: Winter Storm Elliott, Dec 21–25, 2022. Real grid data.</p>
+    </div>
   </header>
 
   <div class="stats" id="stats" aria-label="Results"></div>
 
+  <div class="story" id="story" aria-live="polite">
+    <span class="step" id="storyStep">STORY</span>
+    <span class="text" id="storyText">Loading…</span>
+    <span class="nav">
+      <button id="storyBack">Back</button>
+      <button class="primary" id="storyNext">Next</button>
+    </span>
+  </div>
+
   <div class="console">
-    <div class="panel">
+    <div class="panel" id="mapPanel">
       <div class="map-head">
-        <div><div class="label">Eastern time</div><div class="clock" id="clock">Loading…</div></div>
-        <div class="muted" id="issued"></div>
+        <div><div class="label">Now</div><div class="clock" id="clock">…</div></div>
+        <div id="aheadBox" hidden><div class="label">Looking ahead</div><div class="ahead" id="ahead"></div></div>
+        <button class="back" id="backNow" hidden>Back to now</button>
       </div>
-      <svg id="map" viewBox="0 0 900 540" role="img" aria-label="U.S. grid regions by stress level"></svg>
+      <svg id="map" viewBox="0 0 900 540" role="img" aria-label="U.S. grid regions by strain"></svg>
       <div class="legend">
         <span><i style="background:var(--ok)"></i>Covered</span>
         <span><i style="background:var(--watch)"></i>Needs neighbors</span>
         <span><i style="background:var(--risk)"></i>Short</span>
         <span><i style="background:var(--none)"></i>Supplier</span>
-        <span><i style="background:transparent;border:1.5px dashed var(--risk)"></i>Load shed</span>
+        <span><i style="background:transparent;border:1.5px dashed var(--risk)"></i>Blackout</span>
       </div>
       <div class="controls">
-        <button class="primary" id="play" aria-label="Play replay">Play</button>
-        <button data-t="2022-12-22T18:00:00">Front arrives</button>
-        <button data-t="2022-12-23T17:00:00">TVA sheds</button>
-        <button data-t="2022-12-24T12:00:00">Duke sheds</button>
-        <input type="range" id="slider" min="0" max="119" value="0" aria-label="Replay hour">
+        <button id="play" aria-label="Play">Play</button>
+        <input type="range" id="slider" min="0" max="119" value="0" aria-label="Current time">
       </div>
     </div>
-    <aside class="panel region" id="region" aria-live="polite"></aside>
+
+    <div class="side">
+      <div class="panel queue" id="queue"></div>
+      <div class="panel plan" id="plan" aria-live="polite"></div>
+    </div>
   </div>
 
-  <div class="panel timeline">
-    <h2>Warning vs. outage</h2>
+  <div class="panel timeline" id="timeline">
+    <h2>Warning vs. blackout</h2>
     <div class="key">
       <span><i style="background:var(--land);outline:1px solid var(--border)"></i>Covered</span>
       <span><i style="background:var(--watch);opacity:.6"></i>Needs neighbors</span>
       <span><i style="background:var(--risk)"></i>Short</span>
-      <span><i style="background:var(--ok)"></i>Warning published</span>
-      <span><i style="background:var(--fg)"></i>First outage</span>
+      <span><i style="background:var(--ok)"></i>Alert published</span>
+      <span><i style="background:var(--fg)"></i>Blackout</span>
     </div>
     <div class="tl-scroll"><div class="tl" id="tl"></div></div>
   </div>
 
-  <div class="notes" id="notes"></div>
+  <details class="hood" id="hood">
+    <summary>Under the hood</summary>
+    <div class="hood-grid">
+      <section><div class="label">Data</div><ul>
+        <li>EIA-930: demand, generation, flows. MW per region per hour.</li>
+        <li>NOAA station temperatures.</li>
+        <li>Outages: FERC–NERC reports.</li>
+      </ul></section>
+      <section><div class="label">Logic</div><ul>
+        <li>Forecast demand from weather, 4 years.</li>
+        <li>Rare cold: plan for high-end demand.</li>
+        <li>Need = demand +10% − own supply.</li>
+        <li>One linear program splits spare power. Donors keep 10%. No double counting.</li>
+        <li>Transfers need 1 h to arrive.</li>
+      </ul></section>
+      <section><div class="label">Cost and limits</div><ul>
+        <li>Runs once a day. Seconds of compute.</li>
+        <li>v1 was right for the wrong reason. Diagnosed, fixed.</li>
+        <li>Misses plant failures (Uri: 1 of 3).</li>
+        <li>Shortfall overstated: TVA 6,907 vs 3,000 MW.</li>
+      </ul></section>
+    </div>
+  </details>
 
-  <footer>EIA-930 grid data · Meteostat station temperatures · FERC–NERC outage records · U.S. Census state boundaries. Transfers are proposals. Approvals stay on this page.</footer>
+  <footer>EIA-930 · Meteostat (NOAA) · FERC–NERC · U.S. Census boundaries. Decisions stay on this page. <a href="https://github.com/dara-miao/gridline">Source</a></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -172,142 +230,224 @@ footer { font-size: .76rem; color: var(--muted); }
   const COLOR = ["var(--ok)", "var(--watch)", "var(--risk)"];
   const LABEL = { green: "Covered", yellow: "Needs neighbors", red: "Short", grey: "Supplier" };
   const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const NOT_LOWER48 = new Set(["02", "15", "60", "66", "69", "72", "78"]);
+  const NOT_L48 = new Set(["02", "15", "60", "66", "69", "72", "78"]);
+  const HOUR = 3600e3;
   const svg = d3.select("#map");
-  let data, idx = 0, sel = "TVA", timer = null, pos = {}, byId = {};
-  const decisions = [];
+  let D, pos = {}, byId = {}, nowIdx = 0, viewIdx = 0, sel = "TVA", blind = false, timer = null, story = 0;
+  const decided = {};   // "BA|idx|src" -> {act, reason}
+  const escalated = {}; // "BA|idx" -> true
+  const log = [];
 
-  const et = t => new Date(new Date(t + "Z").getTime() - 5 * 3600e3);
+  // ---- time helpers (frames are UTC hour-ending)
+  const ms = i => new Date(D.frames[i].t + "Z").getTime();
+  const etParts = m => { const d = new Date(m - 5 * HOUR); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours() }; };
   const hr = h => h === 0 ? "12 AM" : h < 12 ? h + " AM" : h === 12 ? "12 PM" : (h - 12) + " PM";
-  const fmtET = t => { const d = et(t); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${hr(d.getUTCHours())}`; };
-  const etDay = t => { const d = et(t); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`; };
-  const issuedFor = t => { const d = et(t); d.setUTCDate(d.getUTCDate() - 1); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, 12 PM`; };
-  const fmt = v => Math.round(v).toLocaleString("en-US");
+  const fmt = m => { const p = etParts(m); return `${MON[p.mo]} ${p.d}, ${hr(p.h)}`; };
+  const issueMs = i => { const p = etParts(ms(i)); return Date.UTC(p.y, p.mo, p.d) + 5 * HOUR - 12 * HOUR; };
+  const published = (i, now) => issueMs(i) <= ms(now);
+  const startMs = i => ms(i) - HOUR;           // hour beginning
+  const approveBy = i => startMs(i) - HOUR;    // transfers take 1 h to arrive
+  const dur = m => { const h = Math.round(m / HOUR); return h >= 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${h} h`; };
+  const n = v => Math.round(v).toLocaleString("en-US");
+  const name = id => byId[id] ? byId[id].name : id;
+  const idxOf = t => D.frames.findIndex(f => f.t === t);
+  const shedNow = (ba, i) => { const ev = D.events[ba]; if (!ev || !ev.start_utc) return false;
+    const st = new Date(ev.start_utc.replace(" ", "T") + ":00Z").getTime(); return ms(i) > st && ms(i) - st < 9 * HOUR; };
+
+  // ---- alerts: red hours already published as of `now`, largest shortfall first
+  function alerts(now) {
+    const out = [];
+    for (const ba of Object.keys(D.frames[now].s)) {
+      let j0 = -1, peak = 0, end = -1;
+      for (let j = now; j < D.frames.length && published(j, now); j++) {
+        const s = D.frames[j].s[ba]; const red = s && s[0] === 2;
+        if (red && j0 < 0) j0 = j;
+        if (j0 >= 0) { if (!red) break; end = j; peak = Math.max(peak, s[3] - s[4]); }
+      }
+      if (j0 >= 0) out.push({ ba, j0, end, peak, act: approveBy(j0) - ms(now) });
+    }
+    return out.sort((a, b) => b.peak - a.peak || a.j0 - b.j0);
+  }
 
   Promise.all([fetch("elliott.json").then(r => r.json()), fetch("states-10m.json").then(r => r.json())])
     .then(([d, us]) => init(d, us))
-    .catch(() => { document.getElementById("clock").textContent = "Data failed to load. Serve this folder over HTTP."; });
+    .catch(() => { document.getElementById("storyText").textContent = "Data failed to load. Serve this folder over HTTP."; });
 
   function init(d, us) {
-    data = d;
-    data.bas.forEach(b => byId[b.id] = b);
-    document.getElementById("stats").innerHTML = data.summary.cards.map(c => `<div class="stat"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
-    document.getElementById("notes").innerHTML = data.summary.notes.map(n => `<section><h3>${n.title}</h3><ul>${n.items.map(i => `<li>${i}</li>`).join("")}</ul></section>`).join("");
+    D = d; D.bas.forEach(b => byId[b.id] = b);
+    document.getElementById("stats").innerHTML = D.summary.cards.map(c => `<div class="stat"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
     const states = topojson.feature(us, us.objects.states);
-    states.features = states.features.filter(f => !NOT_LOWER48.has(String(f.id).padStart(2, "0")));
+    states.features = states.features.filter(f => !NOT_L48.has(String(f.id).padStart(2, "0")));
     const proj = d3.geoConicEqualArea().parallels([29.5, 45.5]).rotate([96, 0]).fitExtent([[20, 40], [W - 20, H - 20]], states);
-    const path = d3.geoPath(proj);
-    svg.append("g").selectAll("path").data(states.features).join("path").attr("class", "state").attr("d", path);
-    data.bas.forEach(b => pos[b.id] = proj([b.lon, b.lat]));
-    svg.append("g").attr("id", "flows");
-    svg.append("g").attr("id", "sheds");
-    svg.append("g").attr("id", "nodes");
-    svg.append("g").attr("id", "labels");
-    const slider = document.getElementById("slider");
-    slider.max = data.frames.length - 1;
-    slider.addEventListener("input", e => { stop(); show(+e.target.value); });
-    document.getElementById("play").addEventListener("click", () => timer ? stop() : play());
-    document.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => {
-      stop(); const i = data.frames.findIndex(f => f.t === b.dataset.t); if (i >= 0) show(i);
-    }));
+    svg.append("g").selectAll("path").data(states.features).join("path").attr("class", "state").attr("d", d3.geoPath(proj));
+    D.bas.forEach(b => pos[b.id] = proj([b.lon, b.lat]));
+    ["flows", "sheds", "nodes", "labels", "tags"].forEach(id => svg.append("g").attr("id", id));
+    const sl = document.getElementById("slider"); sl.max = D.frames.length - 1;
+    sl.addEventListener("input", e => { stopPlay(); endStory(); setNow(+e.target.value); });
+    document.getElementById("play").addEventListener("click", () => timer ? stopPlay() : startPlay());
+    document.getElementById("backNow").addEventListener("click", () => { viewIdx = nowIdx; render(); });
+    document.getElementById("storyNext").addEventListener("click", () => goStory(story + 1));
+    document.getElementById("storyBack").addEventListener("click", () => goStory(story - 1));
     buildTimeline();
-    show(Math.max(0, data.frames.findIndex(f => f.t === "2022-12-23T17:00:00")));
+    goStory(1);
   }
 
-  function play() {
-    const b = document.getElementById("play"); b.textContent = "Pause"; b.setAttribute("aria-label", "Pause replay");
-    if (idx >= data.frames.length - 1) idx = 0;
-    timer = setInterval(() => { if (idx >= data.frames.length - 1) return stop(); show(idx + 1); }, 320);
-  }
-  function stop() {
-    clearInterval(timer); timer = null;
-    const b = document.getElementById("play"); b.textContent = "Play"; b.setAttribute("aria-label", "Play replay");
-  }
-  const shedToday = (ba, t) => { const ev = data.events[ba]; return ev && ev.days.includes(etDay(t)); };
+  function setNow(i) { nowIdx = i; viewIdx = i; render(); }
+  function startPlay() { endStory(); const b = document.getElementById("play"); b.textContent = "Pause";
+    if (nowIdx >= D.frames.length - 1) nowIdx = 0;
+    timer = setInterval(() => nowIdx >= D.frames.length - 1 ? stopPlay() : setNow(nowIdx + 1), 350); }
+  function stopPlay() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play"; }
 
-  function show(i) {
-    idx = i; document.getElementById("slider").value = i;
-    const f = data.frames[i];
-    document.getElementById("clock").textContent = fmtET(f.t);
-    document.getElementById("issued").textContent = "Published " + issuedFor(f.t);
+  // ---- story
+  const STEPS = [
+    null,
+    { text: "Today: no warning. Dec 23, 11:31 AM, TVA starts rolling blackouts.", now: "2022-12-23T17:00:00", blind: true, hl: ["mapPanel"] },
+    { text: "With Gridline: Dec 22, noon. Tomorrow's outlook flags TVA first.", now: "2022-12-22T17:00:00", hl: ["queue"] },
+    { text: "Strain starts tomorrow, 7 AM. Rare cold: demand may outrun supply.", now: "2022-12-22T17:00:00", open: "TVA", hl: ["planWhy"] },
+    { text: "Imports from MISO, PJM, Southern. Approve-by times: power takes an hour to arrive. Stretched neighbors don't count.", now: "2022-12-22T17:00:00", open: "TVA", hl: ["planXfers"] },
+    { text: "Operator decides. Approve, override with a reason, escalate the rest. All logged.", now: "2022-12-22T17:00:00", open: "TVA", hl: ["planXfers", "planEsc"] },
+    { text: "TVA warned 23.5 h before the blackout. All 6 regions that cut power were warned.", now: "2022-12-23T17:00:00", hl: ["timeline", "stats"] },
+  ];
+  function goStory(k) {
+    if (k >= STEPS.length) return endStory(true);
+    if (k < 1) k = 1;
+    story = k; const s = STEPS[k];
+    stopPlay(); blind = !!s.blind; sel = "TVA";
+    nowIdx = idxOf(s.now); viewIdx = nowIdx;
+    if (s.open) { const a = alerts(nowIdx).find(x => x.ba === s.open); if (a) viewIdx = a.j0; }
+    document.getElementById("storyStep").textContent = `${k} / ${STEPS.length - 1}`;
+    document.getElementById("storyText").textContent = s.text;
+    document.getElementById("storyBack").disabled = k === 1;
+    document.getElementById("storyNext").textContent = k === STEPS.length - 1 ? "Explore" : "Next";
+    render();
+    document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+    s.hl.forEach(id => { const e = document.getElementById(id); if (e) e.classList.add("hl"); });
+    const first = document.getElementById(s.hl[0]);
+    if (first && window.innerWidth < 1000) first.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function endStory(explore) {
+    if (!story) return;
+    story = 0; blind = false;
+    document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+    document.getElementById("storyStep").textContent = "EXPLORE";
+    document.getElementById("storyText").textContent = "Drag time. Click an alert or a region.";
+    document.getElementById("storyBack").disabled = false;
+    document.getElementById("storyBack").textContent = "Restart";
+    document.getElementById("storyBack").onclick = () => { document.getElementById("storyBack").onclick = null;
+      document.getElementById("storyBack").textContent = "Back"; goStory(1); };
+    document.getElementById("storyNext").hidden = true;
+    if (explore) render();
+  }
+
+  // ---- render
+  function render() {
+    document.getElementById("slider").value = nowIdx;
+    document.getElementById("clock").textContent = fmt(ms(nowIdx));
+    const ahead = viewIdx !== nowIdx;
+    document.getElementById("aheadBox").hidden = !ahead;
+    document.getElementById("backNow").hidden = !ahead;
+    if (ahead) document.getElementById("ahead").textContent = `${fmt(startMs(viewIdx))} (+${dur(startMs(viewIdx) - ms(nowIdx))})`;
+    drawMap(); drawQueue(); drawPlan();
+    document.querySelectorAll(".cells .cursor").forEach(c => c.style.left = (100 * nowIdx / D.frames.length) + "%");
+  }
+
+  function drawMap() {
+    const f = D.frames[viewIdx];
     const r = id => { const s = f.s[id]; return s ? 2.5 + Math.sqrt(s[1]) / 20 : 3; };
-    const fill = id => f.s[id] ? COLOR[f.s[id][0]] : "var(--none)";
-    const flows = f.x.filter(x => pos[x[0]] && pos[x[1]]);
+    const fill = id => blind ? "var(--none)" : (f.s[id] ? COLOR[f.s[id][0]] : "var(--none)");
+    const flows = blind ? [] : f.x.filter(x => pos[x[0]] && pos[x[1]]);
     d3.select("#flows").selectAll("path").data(flows, x => x[0] + ">" + x[1]).join("path")
       .attr("class", x => "flow" + (x[1] === sel || x[0] === sel ? " focus" : ""))
       .attr("stroke-width", x => Math.min(6, 0.6 + x[2] / 600))
       .attr("d", x => { const [a, b] = [pos[x[0]], pos[x[1]]]; const mx = (a[0]+b[0])/2 + (b[1]-a[1])*.12, my = (a[1]+b[1])/2 - (b[0]-a[0])*.12; return `M${a[0]},${a[1]}Q${mx},${my} ${b[0]},${b[1]}`; });
-    const sheds = Object.keys(data.events).filter(b => pos[b] && shedToday(b, f.t));
-    d3.select("#sheds").selectAll("circle").data(sheds, b => b).join("circle")
+    const dark = Object.keys(D.events).filter(b => pos[b] && shedNow(b, viewIdx));
+    d3.select("#sheds").selectAll("circle").data(dark, b => b).join("circle")
       .attr("class", "shed").attr("cx", b => pos[b][0]).attr("cy", b => pos[b][1]).attr("r", b => r(b) + 5);
-    d3.select("#nodes").selectAll("circle").data(data.bas, b => b.id).join("circle")
-      .attr("class", b => "node" + (b.id === sel ? " sel" : ""))
+    d3.select("#tags").selectAll("text").data(blind ? dark : [], b => b).join("text")
+      .attr("class", "dark-tag").attr("x", b => pos[b][0] - 30).attr("y", b => pos[b][1] - r(b) - 10).text(b => `${b}: blackout`);
+    d3.select("#nodes").selectAll("circle").data(D.bas, b => b.id).join("circle")
+      .attr("class", b => "node" + (b.id === sel && !blind ? " sel" : ""))
       .attr("cx", b => pos[b.id][0]).attr("cy", b => pos[b.id][1]).attr("r", b => r(b.id)).attr("fill", b => fill(b.id))
-      .on("click", (e, b) => { sel = b.id; show(idx); })
+      .on("click", (e, b) => { endStory(); sel = b.id; render(); })
       .selectAll("title").data(b => [b]).join("title").text(b => b.name);
-    const shown = data.bas.filter(b => b.id === sel || data.events[b.id] || (f.s[b.id] && (f.s[b.id][1] > 12000 || f.s[b.id][0] === 2)));
-    d3.select("#labels").selectAll("text").data(shown, b => b.id).join("text")
+    const shown = D.bas.filter(b => b.id === sel || D.events[b.id] || (f.s[b.id] && f.s[b.id][1] > 12000));
+    d3.select("#labels").selectAll("text").data(blind ? [] : shown, b => b.id).join("text")
       .attr("class", "lbl").attr("x", b => pos[b.id][0] + r(b.id) + 3).attr("y", b => pos[b.id][1] + 3.5).text(b => b.id);
-    renderRegion(f);
-    document.querySelectorAll(".cells .cursor").forEach(c => c.style.left = (100 * i / data.frames.length) + "%");
   }
 
-  function renderRegion(f) {
-    const el = document.getElementById("region"), b = byId[sel], s = f.s[sel];
-    let html = `<div style="display:grid;gap:4px"><div class="label">${sel}</div><h2>${b ? b.name : sel}</h2></div>`;
-    if (!s) {
-      html += `<div><span class="chip grey">${LABEL.grey}</span></div><p class="muted">${b && b.kind === "external" ? "Outside U.S. Assumed typical exports." : "No customers. Supplies others."}</p>`;
-      el.innerHTML = html + xferList(f.x.filter(x => x[0] === sel), "Exports", true); return;
-    }
-    const [code, dem, cap, need, cov, naive] = s, st = STATUS[code];
-    const req = dem * 1.1, short = Math.max(0, need - cov);
-    const say = st === "green" ? "Covered with 10% margin." : st === "yellow" ? `Needs ${fmt(need)} MW. Neighbors cover it.` : `${fmt(short)} MW short.`;
-    html += `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip ${st}">${LABEL[st]}</span>${shedToday(sel, f.t) ? '<span class="flag">Load shed this day</span>' : ""}</div><p>${say}</p>`;
-    const max = Math.max(req, cap + cov, cap + naive) * 1.04, pc = v => (100 * v / max).toFixed(2) + "%";
-    html += `<div style="display:grid;gap:6px"><div class="bar" role="img" aria-label="Supply versus need">
-      <span class="own" style="left:0;width:${pc(Math.min(cap, max))}"></span><span class="help" style="left:${pc(cap)};width:${pc(cov)}"></span>
-      <span class="fragile" style="left:${pc(cap + cov)};width:${pc(Math.max(0, naive - cov))}"></span><span class="need" style="left:${pc(req)}"></span></div>
-      <div class="barkey"><span><i style="background:var(--muted)"></i>Own</span><span><i style="background:var(--fg)"></i>Reliable help</span><span><i style="background:var(--watch)"></i>Fragile help</span><span><i style="background:var(--risk);width:2px"></i>Needed</span></div></div>`;
-    html += `<dl class="kv"><dt>Demand, planned</dt><dd>${fmt(dem)}</dd><dt>Needed +10%</dt><dd>${fmt(req)}</dd>
-      <dt>Own supply</dt><dd>${fmt(cap)}</dd><dt>Reliable help</dt><dd>${fmt(cov)}</dd><dt>Donor-blind help</dt><dd>${fmt(naive)}</dd>
-      <dt class="total">Short, MW</dt><dd class="total">${fmt(short)}</dd></dl>`;
-    html += xferList(f.x.filter(x => x[1] === sel), "Proposed imports", false);
-    html += `<div style="display:grid;gap:4px"><div class="label">Decisions</div><ul class="log" id="log">${decisions.length ? decisions.map(d => `<li>${d}</li>`).join("") : "<li>None</li>"}</ul></div>`;
-    el.innerHTML = html;
-    el.querySelectorAll("[data-act]").forEach(btn => btn.addEventListener("click", () => {
-      const row = btn.closest(".xfer"); row.classList.add("done"); row.querySelectorAll("button").forEach(x => x.disabled = true);
-      decisions.unshift(`${fmtET(f.t)} · ${btn.dataset.act} ${btn.dataset.mw} MW ${btn.dataset.src}→${sel}`);
-      document.getElementById("log").innerHTML = decisions.map(d => `<li>${d}</li>`).join("");
+  function drawQueue() {
+    const el = document.getElementById("queue");
+    if (blind) { el.innerHTML = `<div class="qhead"><div class="label">Alerts</div></div><p class="muted">None. No look-ahead today.</p>`; return; }
+    const list = alerts(nowIdx);
+    el.innerHTML = `<div class="qhead"><div class="label">Alerts · largest first</div><span class="muted">${list.length}</span></div>` +
+      (list.length ? `<div class="alerts">${list.slice(0, 7).map(a => `
+        <button class="alert${a.ba === sel && viewIdx === a.j0 ? " on" : ""}" data-ba="${a.ba}" data-j="${a.j0}">
+          <span class="who">${a.ba} <span class="muted">${name(a.ba)}</span></span><span class="mw">${n(a.peak)} MW</span>
+          <span class="when">${a.j0 === nowIdx ? "Short now" : "Starts " + fmt(startMs(a.j0))} · ${dur((a.end - a.j0 + 1) * HOUR)}</span>
+          <span class="act">${a.act > 0 ? "Act in " + dur(a.act) : "Act now"}</span>
+        </button>`).join("")}</div>` : `<p class="muted">No strain ahead.</p>`);
+    el.querySelectorAll(".alert").forEach(b => b.addEventListener("click", () => { endStory(); sel = b.dataset.ba; viewIdx = +b.dataset.j; render(); }));
+  }
+
+  function drawPlan() {
+    const el = document.getElementById("plan"), f = D.frames[viewIdx], s = f.s[sel], b = byId[sel];
+    let h = `<div class="block"><div class="label">${sel}</div><h2>${name(sel)}</h2></div>`;
+    if (blind) { el.innerHTML = h + `<p class="muted">No outlook. Operators react after the blackout.</p>`; return; }
+    if (!s) { el.innerHTML = h + `<div><span class="chip grey">Supplier</span></div><p class="muted">${b && b.kind === "external" ? "Outside U.S. Typical exports assumed." : "No customers. Supplies neighbors."}</p>`; return; }
+    const [code, dem, cap, need, cov, naive, rare, temp] = s, st = STATUS[code];
+    const key = `${sel}|${viewIdx}`;
+    const imports = f.x.filter(x => x[1] === sel).sort((a, b) => b[2] - a[2]);
+    const overridden = imports.filter(x => (decided[`${key}|${x[0]}`] || {}).act === "Overrode").reduce((t, x) => t + x[2], 0);
+    const short = Math.max(0, need - cov) + overridden;
+    const why = st === "green" ? "Own supply covers demand plus 10%."
+      : st === "yellow" ? `Needs ${n(need)} MW. Neighbors cover it.`
+      : `${rare ? "Rare cold for this region" + (temp != null ? ` (${Math.round(temp)}°F)` : "") + ": planning for high-end demand. " : ""}Short ${n(Math.max(0, need - cov))} MW after help.`;
+    h += `<div id="planWhy" class="block"><div><span class="chip ${st}">${LABEL[st]}</span>
+      <span class="muted" style="margin-left:8px">${fmt(startMs(viewIdx))}</span></div><p class="why">${why}</p>
+      <dl class="kv"><dt>Demand, planned</dt><dd>${n(dem)}</dd><dt>Needed +10%</dt><dd>${n(dem * 1.1)}</dd>
+      <dt>Own supply</dt><dd>${n(cap)}</dd><dt>Reliable imports</dt><dd>${n(cov)}</dd>
+      <dt class="total">Short, MW</dt><dd class="total">${n(Math.max(0, need - cov))}</dd></dl></div>`;
+    const stretched = (D.neighbors[sel] || []).filter(x => f.s[x] && f.s[x][0] > 0);
+    h += `<div id="planXfers" class="block"><div class="label">Proposed imports</div>` + (imports.length ? imports.map(x => {
+      const d = decided[`${key}|${x[0]}`];
+      return `<div class="xfer${d ? " done" : ""}"><div>${name(x[0])}</div><div>${n(x[2])} MW</div>
+        <div class="by">Approve by ${fmt(approveBy(viewIdx))}</div>
+        <div class="acts">${d ? `<span class="muted">${d.act}${d.reason ? ": " + d.reason : ""}</span>` :
+          `<button data-a="ok" data-src="${x[0]}" data-mw="${x[2]}">Approve</button><button data-a="ov" data-src="${x[0]}">Override</button>
+           <span class="ovr" data-src="${x[0]}" hidden><select aria-label="Override reason"><option>Line maintenance</option><option>Donor declined</option><option>Price</option><option>Other</option></select>
+           <button data-a="ovok" data-src="${x[0]}" data-mw="${x[2]}">Confirm</button></span>`}</div></div>`;
+    }).join("") : `<p class="muted">None needed.</p>`) +
+      (stretched.length ? `<p class="nothelp">Not counted, stretched: ${stretched.map(x => `${x} (${LABEL[STATUS[f.s[x][0]]].toLowerCase()})`).join(", ")}</p>` : "") + `</div>`;
+    if (short > 0) h += `<div id="planEsc" class="escalate"><span>Remaining <b>${n(short)} MW</b></span>${escalated[key]
+      ? `<span class="muted">Escalated</span>` : `<button data-a="esc" data-mw="${short}">Escalate</button>`}</div>`;
+    else h += `<div id="planEsc"></div>`;
+    h += `<div class="block"><div class="label">Log</div><ul class="log">${log.length ? log.map(l => `<li>${l}</li>`).join("") : "<li>No decisions</li>"}</ul></div>`;
+    el.innerHTML = h;
+    const stamp = () => `${fmt(ms(nowIdx))}`;
+    el.querySelectorAll("button[data-a]").forEach(btn => btn.addEventListener("click", () => {
+      const a = btn.dataset.a, src = btn.dataset.src;
+      if (a === "ov") { btn.closest(".acts").querySelector(`.ovr[data-src="${src}"]`).hidden = false; btn.disabled = true; return; }
+      if (a === "ok") { decided[`${key}|${src}`] = { act: "Approved" }; log.unshift(`${stamp()} · Approved ${n(+btn.dataset.mw)} MW ${src}→${sel}`); }
+      if (a === "ovok") { const reason = btn.parentElement.querySelector("select").value;
+        decided[`${key}|${src}`] = { act: "Overrode", reason }; log.unshift(`${stamp()} · Overrode ${src}→${sel}: ${reason}`); }
+      if (a === "esc") { escalated[key] = true; log.unshift(`${stamp()} · Escalated ${sel}: ${n(+btn.dataset.mw)} MW short at ${fmt(startMs(viewIdx))}`); }
+      const hl = [...document.querySelectorAll(".hl")].map(e => e.id);
+      drawPlan(); hl.forEach(id => { const e = document.getElementById(id); if (e) e.classList.add("hl"); });
     }));
   }
 
-  function xferList(list, title, out) {
-    if (!list.length) return `<div style="display:grid;gap:4px"><div class="label">${title}</div><p class="muted">None</p></div>`;
-    return `<div class="xfers"><div class="label">${title}</div>${list.sort((a, b) => b[2] - a[2]).map(x => {
-      const o = out ? x[1] : x[0];
-      return `<div class="xfer"><div>${byId[o] ? byId[o].name : o}</div><div>${fmt(x[2])} MW</div>${out ? "" :
-        `<div class="acts"><button data-act="Approved" data-src="${x[0]}" data-mw="${fmt(x[2])}">Approve</button><button data-act="Overrode" data-src="${x[0]}" data-mw="${fmt(x[2])}">Override</button></div>`}</div>`;
-    }).join("")}</div>`;
-  }
-
   function buildTimeline() {
-    const n = data.frames.length, t0 = new Date(data.frames[0].t + "Z").getTime() - 3600e3;
-    const at = ms => (100 * (ms - t0) / (n * 3600e3)).toFixed(2) + "%";
-    let html = `<div></div><div class="axis">${["Dec 21","Dec 22","Dec 23","Dec 24","Dec 25"].map(d => `<span>${d}</span>`).join("")}</div>`;
+    const N = D.frames.length, t0 = ms(0) - HOUR;
+    const at = m => (100 * (m - t0) / (N * HOUR)).toFixed(2) + "%";
+    let h = `<div></div><div class="axis">${["Dec 21","Dec 22","Dec 23","Dec 24","Dec 25"].map(d => `<span>${d}</span>`).join("")}</div>`;
     ["TVA", "DUK", "CPLE", "LGEE", "SC", "SCEG"].forEach(ba => {
-      const ev = data.events[ba];
-      let marks = "", warned = "No warning";
+      const ev = D.events[ba]; let marks = "", warned = "No warning";
       if (ev.start_utc) marks += `<span class="mark" style="left:${at(new Date(ev.start_utc.replace(" ", "T") + ":00Z").getTime())}"></span>`;
-      const first = data.frames.findIndex(f => f.s[ba] && f.s[ba][0] === 2 && ev.days.includes(etDay(f.t)));
-      if (first >= 0) {
-        const t = data.frames[first].t, d = et(t); d.setUTCHours(12, 0, 0, 0); d.setUTCDate(d.getUTCDate() - 1);
-        marks += `<span class="warn" style="left:${at(d.getTime() + 5 * 3600e3)}"></span>`;
-        warned = "Warned " + issuedFor(t);
-      }
-      const cells = data.frames.map(f => `<i class="c${f.s[ba] ? f.s[ba][0] : 0}"></i>`).join("");
-      html += `<div class="name">${byId[ba] ? byId[ba].name : ba}<small>${warned}</small></div><div class="cells" title="${ev.note}">${cells}${marks}<span class="cursor"></span></div>`;
+      const first = D.frames.findIndex((f, i) => f.s[ba] && f.s[ba][0] === 2 && ev.days.includes((() => { const p = etParts(ms(i)); return `${p.y}-${String(p.mo+1).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`; })()));
+      if (first >= 0) { marks += `<span class="warn" style="left:${at(issueMs(first))}"></span>`; warned = "Alert " + fmt(issueMs(first)); }
+      h += `<div class="name">${name(ba)}<small>${warned}</small></div><div class="cells" title="${ev.note}">${D.frames.map(f => `<i class="c${f.s[ba] ? f.s[ba][0] : 0}"></i>`).join("")}${marks}<span class="cursor"></span></div>`;
     });
-    document.getElementById("tl").innerHTML = html;
+    document.getElementById("tl").innerHTML = h;
   }
 })();
 </script>

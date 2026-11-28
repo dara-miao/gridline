@@ -140,18 +140,30 @@ def main() -> None:
     r = res[(res.utc >= START) & (res.utc <= END)].copy()
     t = tx[(tx.utc >= START) & (tx.utc <= END)]
     code = {"green": 0, "yellow": 1, "red": 2}
+    rare = gl.set_index(["ba", "utc"]).rare
+    temp = wx.set_index(["ba", "utc"]).temp_f
     frames = []
     for hr in sorted(r.utc.unique()):
         rh, th = r[r.utc == hr].set_index("ba"), t[t.utc == hr]
         frames.append({
             "t": pd.Timestamp(hr).isoformat(),
+            # per BA: status, planned demand, supply, need, reliable help, donor-blind help,
+            # rare weather (0/1), temperature F
             "s": {b: [code[x.status], round(x.fcst), round(x.capability), round(x.need), round(x.covered),
-                      round(x.naive_covered)] for b, x in rh.iterrows()},
+                      round(x.naive_covered), int(bool(rare.get((b, hr), False))),
+                      round(float(temp.get((b, hr), float("nan"))), 1)] for b, x in rh.iterrows()},
             "x": [[a, b, round(mw)] for a, b, mw in zip(th.src, th.dst, th.mw) if mw >= 20],
         })
     external = set(pd.read_parquet(PROCESSED / "external_supply.parquet").src)
     bas = sorted(set(r.ba) | set(t.src) | set(t.dst))
+    lim = pd.read_parquet(PROCESSED / "line_limits.parquet")
+    lim = lim[lim.day == lim.day.max()]
+    neighbors: dict[str, set] = {}
+    for a, b in zip(lim.src, lim.dst):
+        neighbors.setdefault(a, set()).add(b)
+        neighbors.setdefault(b, set()).add(a)
     payload = {
+        "neighbors": {k: sorted(v) for k, v in neighbors.items() if k in MAP_POS},
         "bas": [{"id": b, "name": NAMES.get(b, b), "lat": MAP_POS[b][0], "lon": MAP_POS[b][1],
                  "kind": "external" if b in external else ("served" if b in set(r.ba) else "generator")}
                 for b in bas if b in MAP_POS],
